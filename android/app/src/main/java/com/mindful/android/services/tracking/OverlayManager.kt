@@ -12,6 +12,8 @@ import android.provider.Settings
 import android.util.Log
 import android.view.Gravity
 import android.view.View
+import android.view.WindowInsets
+import android.view.WindowInsetsController
 import android.view.WindowManager
 import android.view.animation.OvershootInterpolator
 import android.widget.LinearLayout
@@ -88,11 +90,29 @@ class OverlayManager(
                     dismissOverlay = ::dismissSheetOverlay,
                     addReminderDelay = addReminderWithDelay,
                 ).apply {
-                    // TODO: Fix the deprecated logic
-                    // Full screen edge to edge view
-                    systemUiVisibility = View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN or
-                            View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION or
-                            View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
+                    // Full screen edge-to-edge view
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                        addOnAttachStateChangeListener(object : View.OnAttachStateChangeListener {
+                            override fun onViewAttachedToWindow(v: View) {
+                                v.removeOnAttachStateChangeListener(this)
+                                v.windowInsetsController?.apply {
+                                    hide(
+                                        WindowInsets.Type.statusBars() or
+                                                WindowInsets.Type.navigationBars()
+                                    )
+                                    systemBarsBehavior =
+                                        WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+                                }
+                            }
+
+                            override fun onViewDetachedFromWindow(v: View) = Unit
+                        })
+                    } else {
+                        @Suppress("DEPRECATION")
+                        systemUiVisibility = View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN or
+                                View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION or
+                                View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
+                    }
                 }
 
                 Log.d(TAG, "showFullScreenOverlay: Showing full screen overlay for $packageName")
@@ -231,6 +251,10 @@ class OverlayManager(
             android.graphics.PixelFormat.TRANSLUCENT
         ).apply {
             gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                layoutInDisplayCutoutMode =
+                    WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
+            }
         }
 
         private val toastLayoutParams = WindowManager.LayoutParams(

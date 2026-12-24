@@ -13,6 +13,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mindful/core/database/app_database.dart';
 import 'package:mindful/core/enums/app_theme_mode.dart';
 import 'package:mindful/core/enums/default_home_tab.dart';
+import 'package:mindful/core/enums/glance_card_type.dart';
 import 'package:mindful/core/extensions/ext_date_time.dart';
 import 'package:mindful/core/services/drift_db_service.dart';
 import 'package:mindful/core/services/method_channel_service.dart';
@@ -119,5 +120,37 @@ class MindfulSettingsNotifier extends StateNotifier<MindfulSettings> {
   /// Update app version
   void updateAppVersion() => state = state.copyWith(
         appVersion: MethodChannelService.instance.deviceInfo.mindfulVersion,
+      );
+
+  /// Updates dashboard glance card ordering and visibility.
+  void updateGlanceCardsConfig({
+    required List<String> order,
+    required List<String> hidden,
+  }) {
+    final validKeys = GlanceCardType.defaultKeys.toSet();
+    final sanitizedOrder = <String>{
+      for (final key in order)
+        if (validKeys.contains(key)) key,
+    }.toList();
+
+    for (final key in GlanceCardType.defaultKeys) {
+      if (!sanitizedOrder.contains(key)) {
+        sanitizedOrder.add(key);
+      }
+    }
+
+    final sanitizedHidden =
+        hidden.where(validKeys.contains).toSet().toList();
+
+    state = state.copyWith(
+      glanceCardOrder: sanitizedOrder,
+      hiddenGlanceCards: sanitizedHidden,
+    );
+  }
+
+  /// Resets dashboard glance cards to default order and visibility.
+  void resetGlanceCardsConfig() => state = state.copyWith(
+        glanceCardOrder: GlanceCardType.defaultKeys,
+        hiddenGlanceCards: const [],
       );
 }

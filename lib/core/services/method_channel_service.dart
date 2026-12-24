@@ -18,6 +18,7 @@ import 'package:mindful/core/database/app_database.dart';
 import 'package:mindful/models/usage_model.dart';
 import 'package:mindful/models/app_info.dart';
 import 'package:mindful/models/device_info_model.dart';
+import 'package:mindful/models/habit_model.dart';
 
 /// This class handles the Flutter method channel and is responsible for invoking native Android Java code.
 ///
@@ -273,6 +274,34 @@ class MethodChannelService {
         'giveUpOrFinishFocusSession',
         isTheSessionSuccessful,
       );
+
+  /// Syncs active habit reminders to native Android AlarmManager scheduling.
+  ///
+  /// Only active (non-archived) habits with at least one reminder time are sent.
+  Future<void> syncHabitReminders(List<Habit> habits) async {
+    try {
+      final payload = <Map<String, dynamic>>[];
+      for (final habit in habits) {
+        if (habit.isArchived) continue;
+        final reminderMinutes =
+            HabitStreakUtils.decodeReminderTimes(habit.reminderTimesJson);
+        if (reminderMinutes.isEmpty) continue;
+        payload.add({
+          'habitId': habit.id,
+          'habitName': habit.name,
+          'reminderMinutes': reminderMinutes,
+          'scheduledDays': habit.scheduledDays,
+        });
+      }
+
+      await _methodChannel.invokeMethod(
+        'syncHabitReminders',
+        jsonEncode(payload),
+      );
+    } catch (e) {
+      debugPrint("MethodChannelService.syncHabitReminders() Error: $e");
+    }
+  }
 
   // ===========================================================================================
   // ==================================== PERMISSIONS ==========================================

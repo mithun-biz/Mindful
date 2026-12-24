@@ -27,6 +27,7 @@ import androidx.core.net.toUri
 import com.mindful.android.R
 import com.mindful.android.enums.DndWakeLock
 import com.mindful.android.helpers.storage.SharedPrefsHelper
+import com.mindful.android.receivers.alarm.HabitReminderReceiver
 import com.mindful.android.utils.AppUtils
 import com.mindful.android.utils.ThreadUtils.runOnMainThread
 
@@ -47,6 +48,7 @@ object NotificationHelper {
     private const val SERVICE_CHANNEL_ID: String =
         "mindful.notification.channel.SERVICE"
     const val USAGE_REMINDERS_CHANNEL_ID: String = "mindful.notification.channel.USAGE_REMINDERS"
+    const val HABITS_CHANNEL_ID: String = "mindful.notification.channel.HABITS"
 
     /**
      * Registers notification channels for the application. This method creates and registers
@@ -113,6 +115,15 @@ object NotificationHelper {
                     "These notifications include usage reminders for timed apps."
             }
 
+            val habitsChannel = NotificationChannel(
+                HABITS_CHANNEL_ID,
+                "Habit Reminders",
+                NotificationManager.IMPORTANCE_DEFAULT
+            ).apply {
+                description =
+                    "These notifications include reminders to help you stay consistent with your daily habits."
+            }
+
             // Register channels
             val notificationManager =
                 context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
@@ -123,7 +134,8 @@ object NotificationHelper {
                     bedtimeChannel,
                     notificationBatchingChannel,
                     serviceChannel,
-                    usageRemindersChannel
+                    usageRemindersChannel,
+                    habitsChannel
                 )
             )
         }
@@ -182,6 +194,59 @@ object NotificationHelper {
                     0, // No icon = text-only button
                     "Allow",
                     pendingIntent
+                )
+                .build()
+        )
+    }
+
+    /**
+     * Displays a habit reminder notification with a deep link to the habits screen
+     * and a "Mark Done" broadcast action button.
+     */
+    fun pushHabitReminderNotification(
+        context: Context,
+        habitId: Int,
+        habitName: String,
+        notificationId: Int,
+    ) {
+        val notificationManager =
+            context.getSystemService(NOTIFICATION_SERVICE) as NotificationManager
+
+        val openHabitsPendingIntent = AppUtils.getPendingIntentForMindfulUri(
+            context,
+            "com.mindful.android://open/habits"
+        )
+
+        val markDoneIntent = Intent(
+            context.applicationContext,
+            HabitReminderReceiver::class.java
+        ).apply {
+            action = HabitReminderReceiver.ACTION_MARK_HABIT_DONE
+            putExtra(HabitReminderReceiver.EXTRA_HABIT_ID, habitId)
+            putExtra(HabitReminderReceiver.EXTRA_NOTIFICATION_ID, notificationId)
+        }
+
+        val markDonePendingIntent = PendingIntent.getBroadcast(
+            context.applicationContext,
+            notificationId,
+            markDoneIntent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+
+        val message = "Time for: $habitName"
+        notificationManager.notify(
+            notificationId,
+            NotificationCompat.Builder(context, HABITS_CHANNEL_ID)
+                .setSmallIcon(R.drawable.ic_mindful_notification)
+                .setAutoCancel(true)
+                .setContentTitle("Habit Reminder")
+                .setContentText(message)
+                .setStyle(NotificationCompat.BigTextStyle().bigText(message))
+                .setContentIntent(openHabitsPendingIntent)
+                .addAction(
+                    0,
+                    "Mark Done",
+                    markDonePendingIntent
                 )
                 .build()
         )

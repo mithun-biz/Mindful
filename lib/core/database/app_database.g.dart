@@ -2524,6 +2524,24 @@ class $MindfulSettingsTableTable extends MindfulSettingsTable
       requiredDuringInsert: false,
       defaultValue: const Constant(""));
   @override
+  late final GeneratedColumnWithTypeConverter<List<String>, String>
+      glanceCardOrder = GeneratedColumn<String>(
+              'glance_card_order', aliasedName, false,
+              type: DriftSqlType.string,
+              requiredDuringInsert: false,
+              defaultValue: const Constant(GlanceCardType.defaultKeysJson))
+          .withConverter<List<String>>(
+              $MindfulSettingsTableTable.$converterglanceCardOrder);
+  @override
+  late final GeneratedColumnWithTypeConverter<List<String>, String>
+      hiddenGlanceCards = GeneratedColumn<String>(
+              'hidden_glance_cards', aliasedName, false,
+              type: DriftSqlType.string,
+              requiredDuringInsert: false,
+              defaultValue: Constant(jsonEncode([])))
+          .withConverter<List<String>>(
+              $MindfulSettingsTableTable.$converterhiddenGlanceCards);
+  @override
   List<GeneratedColumn> get $columns => [
         id,
         themeMode,
@@ -2537,7 +2555,9 @@ class $MindfulSettingsTableTable extends MindfulSettingsTable
         leftEmergencyPasses,
         lastEmergencyUsed,
         isOnboardingDone,
-        appVersion
+        appVersion,
+        glanceCardOrder,
+        hiddenGlanceCards
       ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -2648,6 +2668,12 @@ class $MindfulSettingsTableTable extends MindfulSettingsTable
           DriftSqlType.bool, data['${effectivePrefix}is_onboarding_done'])!,
       appVersion: attachedDatabase.typeMapping
           .read(DriftSqlType.string, data['${effectivePrefix}app_version'])!,
+      glanceCardOrder: $MindfulSettingsTableTable.$converterglanceCardOrder
+          .fromSql(attachedDatabase.typeMapping.read(DriftSqlType.string,
+              data['${effectivePrefix}glance_card_order'])!),
+      hiddenGlanceCards: $MindfulSettingsTableTable.$converterhiddenGlanceCards
+          .fromSql(attachedDatabase.typeMapping.read(DriftSqlType.string,
+              data['${effectivePrefix}hidden_glance_cards'])!),
     );
   }
 
@@ -2660,6 +2686,10 @@ class $MindfulSettingsTableTable extends MindfulSettingsTable
       const EnumIndexConverter<AppThemeMode>(AppThemeMode.values);
   static JsonTypeConverter2<DefaultHomeTab, int, int> $converterdefaultHomeTab =
       const EnumIndexConverter<DefaultHomeTab>(DefaultHomeTab.values);
+  static TypeConverter<List<String>, String> $converterglanceCardOrder =
+      const StringListConverter();
+  static TypeConverter<List<String>, String> $converterhiddenGlanceCards =
+      const StringListConverter();
 }
 
 class MindfulSettings extends DataClass implements Insertable<MindfulSettings> {
@@ -2702,6 +2732,12 @@ class MindfulSettings extends DataClass implements Insertable<MindfulSettings> {
   /// The currently installed version of Mindful.
   /// Mainly used to show changelogs screen.
   final String appVersion;
+
+  /// Ordered list of dashboard glance card keys ([GlanceCardType.key]).
+  final List<String> glanceCardOrder;
+
+  /// List of dashboard glance card keys that are currently hidden.
+  final List<String> hiddenGlanceCards;
   const MindfulSettings(
       {required this.id,
       required this.themeMode,
@@ -2715,7 +2751,9 @@ class MindfulSettings extends DataClass implements Insertable<MindfulSettings> {
       required this.leftEmergencyPasses,
       required this.lastEmergencyUsed,
       required this.isOnboardingDone,
-      required this.appVersion});
+      required this.appVersion,
+      required this.glanceCardOrder,
+      required this.hiddenGlanceCards});
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
@@ -2739,6 +2777,16 @@ class MindfulSettings extends DataClass implements Insertable<MindfulSettings> {
     map['last_emergency_used'] = Variable<DateTime>(lastEmergencyUsed);
     map['is_onboarding_done'] = Variable<bool>(isOnboardingDone);
     map['app_version'] = Variable<String>(appVersion);
+    {
+      map['glance_card_order'] = Variable<String>($MindfulSettingsTableTable
+          .$converterglanceCardOrder
+          .toSql(glanceCardOrder));
+    }
+    {
+      map['hidden_glance_cards'] = Variable<String>($MindfulSettingsTableTable
+          .$converterhiddenGlanceCards
+          .toSql(hiddenGlanceCards));
+    }
     return map;
   }
 
@@ -2757,6 +2805,8 @@ class MindfulSettings extends DataClass implements Insertable<MindfulSettings> {
       lastEmergencyUsed: Value(lastEmergencyUsed),
       isOnboardingDone: Value(isOnboardingDone),
       appVersion: Value(appVersion),
+      glanceCardOrder: Value(glanceCardOrder),
+      hiddenGlanceCards: Value(hiddenGlanceCards),
     );
   }
 
@@ -2781,6 +2831,10 @@ class MindfulSettings extends DataClass implements Insertable<MindfulSettings> {
           serializer.fromJson<DateTime>(json['lastEmergencyUsed']),
       isOnboardingDone: serializer.fromJson<bool>(json['isOnboardingDone']),
       appVersion: serializer.fromJson<String>(json['appVersion']),
+      glanceCardOrder:
+          serializer.fromJson<List<String>>(json['glanceCardOrder']),
+      hiddenGlanceCards:
+          serializer.fromJson<List<String>>(json['hiddenGlanceCards']),
     );
   }
   @override
@@ -2803,6 +2857,8 @@ class MindfulSettings extends DataClass implements Insertable<MindfulSettings> {
       'lastEmergencyUsed': serializer.toJson<DateTime>(lastEmergencyUsed),
       'isOnboardingDone': serializer.toJson<bool>(isOnboardingDone),
       'appVersion': serializer.toJson<String>(appVersion),
+      'glanceCardOrder': serializer.toJson<List<String>>(glanceCardOrder),
+      'hiddenGlanceCards': serializer.toJson<List<String>>(hiddenGlanceCards),
     };
   }
 
@@ -2819,7 +2875,9 @@ class MindfulSettings extends DataClass implements Insertable<MindfulSettings> {
           int? leftEmergencyPasses,
           DateTime? lastEmergencyUsed,
           bool? isOnboardingDone,
-          String? appVersion}) =>
+          String? appVersion,
+          List<String>? glanceCardOrder,
+          List<String>? hiddenGlanceCards}) =>
       MindfulSettings(
         id: id ?? this.id,
         themeMode: themeMode ?? this.themeMode,
@@ -2834,6 +2892,8 @@ class MindfulSettings extends DataClass implements Insertable<MindfulSettings> {
         lastEmergencyUsed: lastEmergencyUsed ?? this.lastEmergencyUsed,
         isOnboardingDone: isOnboardingDone ?? this.isOnboardingDone,
         appVersion: appVersion ?? this.appVersion,
+        glanceCardOrder: glanceCardOrder ?? this.glanceCardOrder,
+        hiddenGlanceCards: hiddenGlanceCards ?? this.hiddenGlanceCards,
       );
   MindfulSettings copyWithCompanion(MindfulSettingsTableCompanion data) {
     return MindfulSettings(
@@ -2867,6 +2927,12 @@ class MindfulSettings extends DataClass implements Insertable<MindfulSettings> {
           : this.isOnboardingDone,
       appVersion:
           data.appVersion.present ? data.appVersion.value : this.appVersion,
+      glanceCardOrder: data.glanceCardOrder.present
+          ? data.glanceCardOrder.value
+          : this.glanceCardOrder,
+      hiddenGlanceCards: data.hiddenGlanceCards.present
+          ? data.hiddenGlanceCards.value
+          : this.hiddenGlanceCards,
     );
   }
 
@@ -2885,7 +2951,9 @@ class MindfulSettings extends DataClass implements Insertable<MindfulSettings> {
           ..write('leftEmergencyPasses: $leftEmergencyPasses, ')
           ..write('lastEmergencyUsed: $lastEmergencyUsed, ')
           ..write('isOnboardingDone: $isOnboardingDone, ')
-          ..write('appVersion: $appVersion')
+          ..write('appVersion: $appVersion, ')
+          ..write('glanceCardOrder: $glanceCardOrder, ')
+          ..write('hiddenGlanceCards: $hiddenGlanceCards')
           ..write(')'))
         .toString();
   }
@@ -2904,7 +2972,9 @@ class MindfulSettings extends DataClass implements Insertable<MindfulSettings> {
       leftEmergencyPasses,
       lastEmergencyUsed,
       isOnboardingDone,
-      appVersion);
+      appVersion,
+      glanceCardOrder,
+      hiddenGlanceCards);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -2921,7 +2991,9 @@ class MindfulSettings extends DataClass implements Insertable<MindfulSettings> {
           other.leftEmergencyPasses == this.leftEmergencyPasses &&
           other.lastEmergencyUsed == this.lastEmergencyUsed &&
           other.isOnboardingDone == this.isOnboardingDone &&
-          other.appVersion == this.appVersion);
+          other.appVersion == this.appVersion &&
+          other.glanceCardOrder == this.glanceCardOrder &&
+          other.hiddenGlanceCards == this.hiddenGlanceCards);
 }
 
 class MindfulSettingsTableCompanion extends UpdateCompanion<MindfulSettings> {
@@ -2938,6 +3010,8 @@ class MindfulSettingsTableCompanion extends UpdateCompanion<MindfulSettings> {
   final Value<DateTime> lastEmergencyUsed;
   final Value<bool> isOnboardingDone;
   final Value<String> appVersion;
+  final Value<List<String>> glanceCardOrder;
+  final Value<List<String>> hiddenGlanceCards;
   const MindfulSettingsTableCompanion({
     this.id = const Value.absent(),
     this.themeMode = const Value.absent(),
@@ -2952,6 +3026,8 @@ class MindfulSettingsTableCompanion extends UpdateCompanion<MindfulSettings> {
     this.lastEmergencyUsed = const Value.absent(),
     this.isOnboardingDone = const Value.absent(),
     this.appVersion = const Value.absent(),
+    this.glanceCardOrder = const Value.absent(),
+    this.hiddenGlanceCards = const Value.absent(),
   });
   MindfulSettingsTableCompanion.insert({
     this.id = const Value.absent(),
@@ -2967,6 +3043,8 @@ class MindfulSettingsTableCompanion extends UpdateCompanion<MindfulSettings> {
     this.lastEmergencyUsed = const Value.absent(),
     this.isOnboardingDone = const Value.absent(),
     this.appVersion = const Value.absent(),
+    this.glanceCardOrder = const Value.absent(),
+    this.hiddenGlanceCards = const Value.absent(),
   });
   static Insertable<MindfulSettings> custom({
     Expression<int>? id,
@@ -2982,6 +3060,8 @@ class MindfulSettingsTableCompanion extends UpdateCompanion<MindfulSettings> {
     Expression<DateTime>? lastEmergencyUsed,
     Expression<bool>? isOnboardingDone,
     Expression<String>? appVersion,
+    Expression<String>? glanceCardOrder,
+    Expression<String>? hiddenGlanceCards,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -2998,6 +3078,8 @@ class MindfulSettingsTableCompanion extends UpdateCompanion<MindfulSettings> {
       if (lastEmergencyUsed != null) 'last_emergency_used': lastEmergencyUsed,
       if (isOnboardingDone != null) 'is_onboarding_done': isOnboardingDone,
       if (appVersion != null) 'app_version': appVersion,
+      if (glanceCardOrder != null) 'glance_card_order': glanceCardOrder,
+      if (hiddenGlanceCards != null) 'hidden_glance_cards': hiddenGlanceCards,
     });
   }
 
@@ -3014,7 +3096,9 @@ class MindfulSettingsTableCompanion extends UpdateCompanion<MindfulSettings> {
       Value<int>? leftEmergencyPasses,
       Value<DateTime>? lastEmergencyUsed,
       Value<bool>? isOnboardingDone,
-      Value<String>? appVersion}) {
+      Value<String>? appVersion,
+      Value<List<String>>? glanceCardOrder,
+      Value<List<String>>? hiddenGlanceCards}) {
     return MindfulSettingsTableCompanion(
       id: id ?? this.id,
       themeMode: themeMode ?? this.themeMode,
@@ -3029,6 +3113,8 @@ class MindfulSettingsTableCompanion extends UpdateCompanion<MindfulSettings> {
       lastEmergencyUsed: lastEmergencyUsed ?? this.lastEmergencyUsed,
       isOnboardingDone: isOnboardingDone ?? this.isOnboardingDone,
       appVersion: appVersion ?? this.appVersion,
+      glanceCardOrder: glanceCardOrder ?? this.glanceCardOrder,
+      hiddenGlanceCards: hiddenGlanceCards ?? this.hiddenGlanceCards,
     );
   }
 
@@ -3078,6 +3164,16 @@ class MindfulSettingsTableCompanion extends UpdateCompanion<MindfulSettings> {
     if (appVersion.present) {
       map['app_version'] = Variable<String>(appVersion.value);
     }
+    if (glanceCardOrder.present) {
+      map['glance_card_order'] = Variable<String>($MindfulSettingsTableTable
+          .$converterglanceCardOrder
+          .toSql(glanceCardOrder.value));
+    }
+    if (hiddenGlanceCards.present) {
+      map['hidden_glance_cards'] = Variable<String>($MindfulSettingsTableTable
+          .$converterhiddenGlanceCards
+          .toSql(hiddenGlanceCards.value));
+    }
     return map;
   }
 
@@ -3096,7 +3192,9 @@ class MindfulSettingsTableCompanion extends UpdateCompanion<MindfulSettings> {
           ..write('leftEmergencyPasses: $leftEmergencyPasses, ')
           ..write('lastEmergencyUsed: $lastEmergencyUsed, ')
           ..write('isOnboardingDone: $isOnboardingDone, ')
-          ..write('appVersion: $appVersion')
+          ..write('appVersion: $appVersion, ')
+          ..write('glanceCardOrder: $glanceCardOrder, ')
+          ..write('hiddenGlanceCards: $hiddenGlanceCards')
           ..write(')'))
         .toString();
   }
@@ -5983,6 +6081,2298 @@ class NotificationsTableCompanion extends UpdateCompanion<Notification> {
   }
 }
 
+class $HabitsTableTable extends HabitsTable
+    with TableInfo<$HabitsTableTable, Habit> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $HabitsTableTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+      'id', aliasedName, false,
+      hasAutoIncrement: true,
+      type: DriftSqlType.int,
+      requiredDuringInsert: false,
+      defaultConstraints:
+          GeneratedColumn.constraintIsAlways('PRIMARY KEY AUTOINCREMENT'));
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+      'name', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _descriptionMeta =
+      const VerificationMeta('description');
+  @override
+  late final GeneratedColumn<String> description = GeneratedColumn<String>(
+      'description', aliasedName, false,
+      type: DriftSqlType.string,
+      requiredDuringInsert: false,
+      defaultValue: const Constant(''));
+  static const VerificationMeta _iconIndexMeta =
+      const VerificationMeta('iconIndex');
+  @override
+  late final GeneratedColumn<int> iconIndex = GeneratedColumn<int>(
+      'icon_index', aliasedName, false,
+      type: DriftSqlType.int,
+      requiredDuringInsert: false,
+      defaultValue: const Constant(0));
+  static const VerificationMeta _colorHexMeta =
+      const VerificationMeta('colorHex');
+  @override
+  late final GeneratedColumn<String> colorHex = GeneratedColumn<String>(
+      'color_hex', aliasedName, false,
+      type: DriftSqlType.string,
+      requiredDuringInsert: false,
+      defaultValue: const Constant('#6750A4'));
+  @override
+  late final GeneratedColumnWithTypeConverter<List<bool>, String>
+      scheduledDays = GeneratedColumn<String>(
+              'scheduled_days', aliasedName, false,
+              type: DriftSqlType.string,
+              requiredDuringInsert: false,
+              defaultValue: Constant(
+                  jsonEncode([true, true, true, true, true, true, true])))
+          .withConverter<List<bool>>($HabitsTableTable.$converterscheduledDays);
+  @override
+  late final GeneratedColumnWithTypeConverter<HabitGoalType, int> goalType =
+      GeneratedColumn<int>('goal_type', aliasedName, false,
+              type: DriftSqlType.int,
+              requiredDuringInsert: false,
+              defaultValue: Constant(HabitGoalType.check.index))
+          .withConverter<HabitGoalType>($HabitsTableTable.$convertergoalType);
+  static const VerificationMeta _goalTargetMeta =
+      const VerificationMeta('goalTarget');
+  @override
+  late final GeneratedColumn<int> goalTarget = GeneratedColumn<int>(
+      'goal_target', aliasedName, false,
+      type: DriftSqlType.int,
+      requiredDuringInsert: false,
+      defaultValue: const Constant(1));
+  static const VerificationMeta _goalUnitMeta =
+      const VerificationMeta('goalUnit');
+  @override
+  late final GeneratedColumn<String> goalUnit = GeneratedColumn<String>(
+      'goal_unit', aliasedName, false,
+      type: DriftSqlType.string,
+      requiredDuringInsert: false,
+      defaultValue: const Constant(''));
+  static const VerificationMeta _reminderTimesJsonMeta =
+      const VerificationMeta('reminderTimesJson');
+  @override
+  late final GeneratedColumn<String> reminderTimesJson =
+      GeneratedColumn<String>('reminder_times_json', aliasedName, false,
+          type: DriftSqlType.string,
+          requiredDuringInsert: false,
+          defaultValue: const Constant('[]'));
+  static const VerificationMeta _isArchivedMeta =
+      const VerificationMeta('isArchived');
+  @override
+  late final GeneratedColumn<bool> isArchived = GeneratedColumn<bool>(
+      'is_archived', aliasedName, false,
+      type: DriftSqlType.bool,
+      requiredDuringInsert: false,
+      defaultConstraints:
+          GeneratedColumn.constraintIsAlways('CHECK ("is_archived" IN (0, 1))'),
+      defaultValue: const Constant(false));
+  static const VerificationMeta _createdAtMeta =
+      const VerificationMeta('createdAt');
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+      'created_at', aliasedName, false,
+      type: DriftSqlType.dateTime,
+      requiredDuringInsert: false,
+      defaultValue: currentDateAndTime);
+  static const VerificationMeta _sortOrderMeta =
+      const VerificationMeta('sortOrder');
+  @override
+  late final GeneratedColumn<int> sortOrder = GeneratedColumn<int>(
+      'sort_order', aliasedName, false,
+      type: DriftSqlType.int,
+      requiredDuringInsert: false,
+      defaultValue: const Constant(0));
+  @override
+  List<GeneratedColumn> get $columns => [
+        id,
+        name,
+        description,
+        iconIndex,
+        colorHex,
+        scheduledDays,
+        goalType,
+        goalTarget,
+        goalUnit,
+        reminderTimesJson,
+        isArchived,
+        createdAt,
+        sortOrder
+      ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'habits_table';
+  @override
+  VerificationContext validateIntegrity(Insertable<Habit> instance,
+      {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+          _nameMeta, name.isAcceptableOrUnknown(data['name']!, _nameMeta));
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('description')) {
+      context.handle(
+          _descriptionMeta,
+          description.isAcceptableOrUnknown(
+              data['description']!, _descriptionMeta));
+    }
+    if (data.containsKey('icon_index')) {
+      context.handle(_iconIndexMeta,
+          iconIndex.isAcceptableOrUnknown(data['icon_index']!, _iconIndexMeta));
+    }
+    if (data.containsKey('color_hex')) {
+      context.handle(_colorHexMeta,
+          colorHex.isAcceptableOrUnknown(data['color_hex']!, _colorHexMeta));
+    }
+    if (data.containsKey('goal_target')) {
+      context.handle(
+          _goalTargetMeta,
+          goalTarget.isAcceptableOrUnknown(
+              data['goal_target']!, _goalTargetMeta));
+    }
+    if (data.containsKey('goal_unit')) {
+      context.handle(_goalUnitMeta,
+          goalUnit.isAcceptableOrUnknown(data['goal_unit']!, _goalUnitMeta));
+    }
+    if (data.containsKey('reminder_times_json')) {
+      context.handle(
+          _reminderTimesJsonMeta,
+          reminderTimesJson.isAcceptableOrUnknown(
+              data['reminder_times_json']!, _reminderTimesJsonMeta));
+    }
+    if (data.containsKey('is_archived')) {
+      context.handle(
+          _isArchivedMeta,
+          isArchived.isAcceptableOrUnknown(
+              data['is_archived']!, _isArchivedMeta));
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(_createdAtMeta,
+          createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta));
+    }
+    if (data.containsKey('sort_order')) {
+      context.handle(_sortOrderMeta,
+          sortOrder.isAcceptableOrUnknown(data['sort_order']!, _sortOrderMeta));
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  Habit map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return Habit(
+      id: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}id'])!,
+      name: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}name'])!,
+      description: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}description'])!,
+      iconIndex: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}icon_index'])!,
+      colorHex: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}color_hex'])!,
+      scheduledDays: $HabitsTableTable.$converterscheduledDays.fromSql(
+          attachedDatabase.typeMapping.read(
+              DriftSqlType.string, data['${effectivePrefix}scheduled_days'])!),
+      goalType: $HabitsTableTable.$convertergoalType.fromSql(attachedDatabase
+          .typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}goal_type'])!),
+      goalTarget: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}goal_target'])!,
+      goalUnit: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}goal_unit'])!,
+      reminderTimesJson: attachedDatabase.typeMapping.read(
+          DriftSqlType.string, data['${effectivePrefix}reminder_times_json'])!,
+      isArchived: attachedDatabase.typeMapping
+          .read(DriftSqlType.bool, data['${effectivePrefix}is_archived'])!,
+      createdAt: attachedDatabase.typeMapping
+          .read(DriftSqlType.dateTime, data['${effectivePrefix}created_at'])!,
+      sortOrder: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}sort_order'])!,
+    );
+  }
+
+  @override
+  $HabitsTableTable createAlias(String alias) {
+    return $HabitsTableTable(attachedDatabase, alias);
+  }
+
+  static TypeConverter<List<bool>, String> $converterscheduledDays =
+      const BoolListConverter();
+  static JsonTypeConverter2<HabitGoalType, int, int> $convertergoalType =
+      const EnumIndexConverter<HabitGoalType>(HabitGoalType.values);
+}
+
+class Habit extends DataClass implements Insertable<Habit> {
+  /// Unique ID for the habit
+  final int id;
+
+  /// Display name of the habit
+  final String name;
+
+  /// Optional description or motivation for the habit
+  final String description;
+
+  /// Index of the icon used to represent this habit
+  final int iconIndex;
+
+  /// Accent color hex string (e.g. '#6750A4')
+  final String colorHex;
+
+  /// Days of the week this habit is scheduled (Mon=0 .. Sun=6)
+  final List<bool> scheduledDays;
+
+  /// Measurement type for the daily goal
+  final HabitGoalType goalType;
+
+  /// Numeric target for the daily goal (1 for check habits)
+  final int goalTarget;
+
+  /// Optional unit label for count/duration goals (e.g. 'pages', 'min')
+  final String goalUnit;
+
+  /// JSON-encoded List<int> of reminder times in minutes since midnight
+  final String reminderTimesJson;
+
+  /// Whether the habit is archived (hidden from active tracking & reminders)
+  final bool isArchived;
+
+  /// Timestamp when the habit was created
+  final DateTime createdAt;
+
+  /// Manual display sort order
+  final int sortOrder;
+  const Habit(
+      {required this.id,
+      required this.name,
+      required this.description,
+      required this.iconIndex,
+      required this.colorHex,
+      required this.scheduledDays,
+      required this.goalType,
+      required this.goalTarget,
+      required this.goalUnit,
+      required this.reminderTimesJson,
+      required this.isArchived,
+      required this.createdAt,
+      required this.sortOrder});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['name'] = Variable<String>(name);
+    map['description'] = Variable<String>(description);
+    map['icon_index'] = Variable<int>(iconIndex);
+    map['color_hex'] = Variable<String>(colorHex);
+    {
+      map['scheduled_days'] = Variable<String>(
+          $HabitsTableTable.$converterscheduledDays.toSql(scheduledDays));
+    }
+    {
+      map['goal_type'] =
+          Variable<int>($HabitsTableTable.$convertergoalType.toSql(goalType));
+    }
+    map['goal_target'] = Variable<int>(goalTarget);
+    map['goal_unit'] = Variable<String>(goalUnit);
+    map['reminder_times_json'] = Variable<String>(reminderTimesJson);
+    map['is_archived'] = Variable<bool>(isArchived);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['sort_order'] = Variable<int>(sortOrder);
+    return map;
+  }
+
+  HabitsTableCompanion toCompanion(bool nullToAbsent) {
+    return HabitsTableCompanion(
+      id: Value(id),
+      name: Value(name),
+      description: Value(description),
+      iconIndex: Value(iconIndex),
+      colorHex: Value(colorHex),
+      scheduledDays: Value(scheduledDays),
+      goalType: Value(goalType),
+      goalTarget: Value(goalTarget),
+      goalUnit: Value(goalUnit),
+      reminderTimesJson: Value(reminderTimesJson),
+      isArchived: Value(isArchived),
+      createdAt: Value(createdAt),
+      sortOrder: Value(sortOrder),
+    );
+  }
+
+  factory Habit.fromJson(Map<String, dynamic> json,
+      {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return Habit(
+      id: serializer.fromJson<int>(json['id']),
+      name: serializer.fromJson<String>(json['name']),
+      description: serializer.fromJson<String>(json['description']),
+      iconIndex: serializer.fromJson<int>(json['iconIndex']),
+      colorHex: serializer.fromJson<String>(json['colorHex']),
+      scheduledDays: serializer.fromJson<List<bool>>(json['scheduledDays']),
+      goalType: $HabitsTableTable.$convertergoalType
+          .fromJson(serializer.fromJson<int>(json['goalType'])),
+      goalTarget: serializer.fromJson<int>(json['goalTarget']),
+      goalUnit: serializer.fromJson<String>(json['goalUnit']),
+      reminderTimesJson: serializer.fromJson<String>(json['reminderTimesJson']),
+      isArchived: serializer.fromJson<bool>(json['isArchived']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      sortOrder: serializer.fromJson<int>(json['sortOrder']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'name': serializer.toJson<String>(name),
+      'description': serializer.toJson<String>(description),
+      'iconIndex': serializer.toJson<int>(iconIndex),
+      'colorHex': serializer.toJson<String>(colorHex),
+      'scheduledDays': serializer.toJson<List<bool>>(scheduledDays),
+      'goalType': serializer
+          .toJson<int>($HabitsTableTable.$convertergoalType.toJson(goalType)),
+      'goalTarget': serializer.toJson<int>(goalTarget),
+      'goalUnit': serializer.toJson<String>(goalUnit),
+      'reminderTimesJson': serializer.toJson<String>(reminderTimesJson),
+      'isArchived': serializer.toJson<bool>(isArchived),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'sortOrder': serializer.toJson<int>(sortOrder),
+    };
+  }
+
+  Habit copyWith(
+          {int? id,
+          String? name,
+          String? description,
+          int? iconIndex,
+          String? colorHex,
+          List<bool>? scheduledDays,
+          HabitGoalType? goalType,
+          int? goalTarget,
+          String? goalUnit,
+          String? reminderTimesJson,
+          bool? isArchived,
+          DateTime? createdAt,
+          int? sortOrder}) =>
+      Habit(
+        id: id ?? this.id,
+        name: name ?? this.name,
+        description: description ?? this.description,
+        iconIndex: iconIndex ?? this.iconIndex,
+        colorHex: colorHex ?? this.colorHex,
+        scheduledDays: scheduledDays ?? this.scheduledDays,
+        goalType: goalType ?? this.goalType,
+        goalTarget: goalTarget ?? this.goalTarget,
+        goalUnit: goalUnit ?? this.goalUnit,
+        reminderTimesJson: reminderTimesJson ?? this.reminderTimesJson,
+        isArchived: isArchived ?? this.isArchived,
+        createdAt: createdAt ?? this.createdAt,
+        sortOrder: sortOrder ?? this.sortOrder,
+      );
+  Habit copyWithCompanion(HabitsTableCompanion data) {
+    return Habit(
+      id: data.id.present ? data.id.value : this.id,
+      name: data.name.present ? data.name.value : this.name,
+      description:
+          data.description.present ? data.description.value : this.description,
+      iconIndex: data.iconIndex.present ? data.iconIndex.value : this.iconIndex,
+      colorHex: data.colorHex.present ? data.colorHex.value : this.colorHex,
+      scheduledDays: data.scheduledDays.present
+          ? data.scheduledDays.value
+          : this.scheduledDays,
+      goalType: data.goalType.present ? data.goalType.value : this.goalType,
+      goalTarget:
+          data.goalTarget.present ? data.goalTarget.value : this.goalTarget,
+      goalUnit: data.goalUnit.present ? data.goalUnit.value : this.goalUnit,
+      reminderTimesJson: data.reminderTimesJson.present
+          ? data.reminderTimesJson.value
+          : this.reminderTimesJson,
+      isArchived:
+          data.isArchived.present ? data.isArchived.value : this.isArchived,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      sortOrder: data.sortOrder.present ? data.sortOrder.value : this.sortOrder,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('Habit(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('description: $description, ')
+          ..write('iconIndex: $iconIndex, ')
+          ..write('colorHex: $colorHex, ')
+          ..write('scheduledDays: $scheduledDays, ')
+          ..write('goalType: $goalType, ')
+          ..write('goalTarget: $goalTarget, ')
+          ..write('goalUnit: $goalUnit, ')
+          ..write('reminderTimesJson: $reminderTimesJson, ')
+          ..write('isArchived: $isArchived, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('sortOrder: $sortOrder')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+      id,
+      name,
+      description,
+      iconIndex,
+      colorHex,
+      scheduledDays,
+      goalType,
+      goalTarget,
+      goalUnit,
+      reminderTimesJson,
+      isArchived,
+      createdAt,
+      sortOrder);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is Habit &&
+          other.id == this.id &&
+          other.name == this.name &&
+          other.description == this.description &&
+          other.iconIndex == this.iconIndex &&
+          other.colorHex == this.colorHex &&
+          other.scheduledDays == this.scheduledDays &&
+          other.goalType == this.goalType &&
+          other.goalTarget == this.goalTarget &&
+          other.goalUnit == this.goalUnit &&
+          other.reminderTimesJson == this.reminderTimesJson &&
+          other.isArchived == this.isArchived &&
+          other.createdAt == this.createdAt &&
+          other.sortOrder == this.sortOrder);
+}
+
+class HabitsTableCompanion extends UpdateCompanion<Habit> {
+  final Value<int> id;
+  final Value<String> name;
+  final Value<String> description;
+  final Value<int> iconIndex;
+  final Value<String> colorHex;
+  final Value<List<bool>> scheduledDays;
+  final Value<HabitGoalType> goalType;
+  final Value<int> goalTarget;
+  final Value<String> goalUnit;
+  final Value<String> reminderTimesJson;
+  final Value<bool> isArchived;
+  final Value<DateTime> createdAt;
+  final Value<int> sortOrder;
+  const HabitsTableCompanion({
+    this.id = const Value.absent(),
+    this.name = const Value.absent(),
+    this.description = const Value.absent(),
+    this.iconIndex = const Value.absent(),
+    this.colorHex = const Value.absent(),
+    this.scheduledDays = const Value.absent(),
+    this.goalType = const Value.absent(),
+    this.goalTarget = const Value.absent(),
+    this.goalUnit = const Value.absent(),
+    this.reminderTimesJson = const Value.absent(),
+    this.isArchived = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.sortOrder = const Value.absent(),
+  });
+  HabitsTableCompanion.insert({
+    this.id = const Value.absent(),
+    required String name,
+    this.description = const Value.absent(),
+    this.iconIndex = const Value.absent(),
+    this.colorHex = const Value.absent(),
+    this.scheduledDays = const Value.absent(),
+    this.goalType = const Value.absent(),
+    this.goalTarget = const Value.absent(),
+    this.goalUnit = const Value.absent(),
+    this.reminderTimesJson = const Value.absent(),
+    this.isArchived = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.sortOrder = const Value.absent(),
+  }) : name = Value(name);
+  static Insertable<Habit> custom({
+    Expression<int>? id,
+    Expression<String>? name,
+    Expression<String>? description,
+    Expression<int>? iconIndex,
+    Expression<String>? colorHex,
+    Expression<String>? scheduledDays,
+    Expression<int>? goalType,
+    Expression<int>? goalTarget,
+    Expression<String>? goalUnit,
+    Expression<String>? reminderTimesJson,
+    Expression<bool>? isArchived,
+    Expression<DateTime>? createdAt,
+    Expression<int>? sortOrder,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (name != null) 'name': name,
+      if (description != null) 'description': description,
+      if (iconIndex != null) 'icon_index': iconIndex,
+      if (colorHex != null) 'color_hex': colorHex,
+      if (scheduledDays != null) 'scheduled_days': scheduledDays,
+      if (goalType != null) 'goal_type': goalType,
+      if (goalTarget != null) 'goal_target': goalTarget,
+      if (goalUnit != null) 'goal_unit': goalUnit,
+      if (reminderTimesJson != null) 'reminder_times_json': reminderTimesJson,
+      if (isArchived != null) 'is_archived': isArchived,
+      if (createdAt != null) 'created_at': createdAt,
+      if (sortOrder != null) 'sort_order': sortOrder,
+    });
+  }
+
+  HabitsTableCompanion copyWith(
+      {Value<int>? id,
+      Value<String>? name,
+      Value<String>? description,
+      Value<int>? iconIndex,
+      Value<String>? colorHex,
+      Value<List<bool>>? scheduledDays,
+      Value<HabitGoalType>? goalType,
+      Value<int>? goalTarget,
+      Value<String>? goalUnit,
+      Value<String>? reminderTimesJson,
+      Value<bool>? isArchived,
+      Value<DateTime>? createdAt,
+      Value<int>? sortOrder}) {
+    return HabitsTableCompanion(
+      id: id ?? this.id,
+      name: name ?? this.name,
+      description: description ?? this.description,
+      iconIndex: iconIndex ?? this.iconIndex,
+      colorHex: colorHex ?? this.colorHex,
+      scheduledDays: scheduledDays ?? this.scheduledDays,
+      goalType: goalType ?? this.goalType,
+      goalTarget: goalTarget ?? this.goalTarget,
+      goalUnit: goalUnit ?? this.goalUnit,
+      reminderTimesJson: reminderTimesJson ?? this.reminderTimesJson,
+      isArchived: isArchived ?? this.isArchived,
+      createdAt: createdAt ?? this.createdAt,
+      sortOrder: sortOrder ?? this.sortOrder,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (description.present) {
+      map['description'] = Variable<String>(description.value);
+    }
+    if (iconIndex.present) {
+      map['icon_index'] = Variable<int>(iconIndex.value);
+    }
+    if (colorHex.present) {
+      map['color_hex'] = Variable<String>(colorHex.value);
+    }
+    if (scheduledDays.present) {
+      map['scheduled_days'] = Variable<String>(
+          $HabitsTableTable.$converterscheduledDays.toSql(scheduledDays.value));
+    }
+    if (goalType.present) {
+      map['goal_type'] = Variable<int>(
+          $HabitsTableTable.$convertergoalType.toSql(goalType.value));
+    }
+    if (goalTarget.present) {
+      map['goal_target'] = Variable<int>(goalTarget.value);
+    }
+    if (goalUnit.present) {
+      map['goal_unit'] = Variable<String>(goalUnit.value);
+    }
+    if (reminderTimesJson.present) {
+      map['reminder_times_json'] = Variable<String>(reminderTimesJson.value);
+    }
+    if (isArchived.present) {
+      map['is_archived'] = Variable<bool>(isArchived.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (sortOrder.present) {
+      map['sort_order'] = Variable<int>(sortOrder.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('HabitsTableCompanion(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('description: $description, ')
+          ..write('iconIndex: $iconIndex, ')
+          ..write('colorHex: $colorHex, ')
+          ..write('scheduledDays: $scheduledDays, ')
+          ..write('goalType: $goalType, ')
+          ..write('goalTarget: $goalTarget, ')
+          ..write('goalUnit: $goalUnit, ')
+          ..write('reminderTimesJson: $reminderTimesJson, ')
+          ..write('isArchived: $isArchived, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('sortOrder: $sortOrder')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $HabitLogsTableTable extends HabitLogsTable
+    with TableInfo<$HabitLogsTableTable, HabitLog> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $HabitLogsTableTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+      'id', aliasedName, false,
+      hasAutoIncrement: true,
+      type: DriftSqlType.int,
+      requiredDuringInsert: false,
+      defaultConstraints:
+          GeneratedColumn.constraintIsAlways('PRIMARY KEY AUTOINCREMENT'));
+  static const VerificationMeta _habitIdMeta =
+      const VerificationMeta('habitId');
+  @override
+  late final GeneratedColumn<int> habitId = GeneratedColumn<int>(
+      'habit_id', aliasedName, false,
+      type: DriftSqlType.int,
+      requiredDuringInsert: true,
+      defaultConstraints: GeneratedColumn.constraintIsAlways(
+          'REFERENCES habits_table (id) ON DELETE CASCADE'));
+  static const VerificationMeta _dateMeta = const VerificationMeta('date');
+  @override
+  late final GeneratedColumn<DateTime> date = GeneratedColumn<DateTime>(
+      'date', aliasedName, false,
+      type: DriftSqlType.dateTime, requiredDuringInsert: true);
+  static const VerificationMeta _valueMeta = const VerificationMeta('value');
+  @override
+  late final GeneratedColumn<int> value = GeneratedColumn<int>(
+      'value', aliasedName, false,
+      type: DriftSqlType.int,
+      requiredDuringInsert: false,
+      defaultValue: const Constant(0));
+  static const VerificationMeta _isCompletedMeta =
+      const VerificationMeta('isCompleted');
+  @override
+  late final GeneratedColumn<bool> isCompleted = GeneratedColumn<bool>(
+      'is_completed', aliasedName, false,
+      type: DriftSqlType.bool,
+      requiredDuringInsert: false,
+      defaultConstraints: GeneratedColumn.constraintIsAlways(
+          'CHECK ("is_completed" IN (0, 1))'),
+      defaultValue: const Constant(false));
+  @override
+  List<GeneratedColumn> get $columns => [id, habitId, date, value, isCompleted];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'habit_logs_table';
+  @override
+  VerificationContext validateIntegrity(Insertable<HabitLog> instance,
+      {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('habit_id')) {
+      context.handle(_habitIdMeta,
+          habitId.isAcceptableOrUnknown(data['habit_id']!, _habitIdMeta));
+    } else if (isInserting) {
+      context.missing(_habitIdMeta);
+    }
+    if (data.containsKey('date')) {
+      context.handle(
+          _dateMeta, date.isAcceptableOrUnknown(data['date']!, _dateMeta));
+    } else if (isInserting) {
+      context.missing(_dateMeta);
+    }
+    if (data.containsKey('value')) {
+      context.handle(
+          _valueMeta, value.isAcceptableOrUnknown(data['value']!, _valueMeta));
+    }
+    if (data.containsKey('is_completed')) {
+      context.handle(
+          _isCompletedMeta,
+          isCompleted.isAcceptableOrUnknown(
+              data['is_completed']!, _isCompletedMeta));
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  List<Set<GeneratedColumn>> get uniqueKeys => [
+        {habitId, date},
+      ];
+  @override
+  HabitLog map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return HabitLog(
+      id: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}id'])!,
+      habitId: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}habit_id'])!,
+      date: attachedDatabase.typeMapping
+          .read(DriftSqlType.dateTime, data['${effectivePrefix}date'])!,
+      value: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}value'])!,
+      isCompleted: attachedDatabase.typeMapping
+          .read(DriftSqlType.bool, data['${effectivePrefix}is_completed'])!,
+    );
+  }
+
+  @override
+  $HabitLogsTableTable createAlias(String alias) {
+    return $HabitLogsTableTable(attachedDatabase, alias);
+  }
+}
+
+class HabitLog extends DataClass implements Insertable<HabitLog> {
+  /// Unique ID for the habit log entry
+  final int id;
+
+  /// Foreign key referencing [HabitsTable.id]
+  final int habitId;
+
+  /// Date-only timestamp (local midnight) for this log entry
+  final DateTime date;
+
+  /// Recorded progress value for the day
+  final int value;
+
+  /// Whether the habit goal was completed on this date
+  final bool isCompleted;
+  const HabitLog(
+      {required this.id,
+      required this.habitId,
+      required this.date,
+      required this.value,
+      required this.isCompleted});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['habit_id'] = Variable<int>(habitId);
+    map['date'] = Variable<DateTime>(date);
+    map['value'] = Variable<int>(value);
+    map['is_completed'] = Variable<bool>(isCompleted);
+    return map;
+  }
+
+  HabitLogsTableCompanion toCompanion(bool nullToAbsent) {
+    return HabitLogsTableCompanion(
+      id: Value(id),
+      habitId: Value(habitId),
+      date: Value(date),
+      value: Value(value),
+      isCompleted: Value(isCompleted),
+    );
+  }
+
+  factory HabitLog.fromJson(Map<String, dynamic> json,
+      {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return HabitLog(
+      id: serializer.fromJson<int>(json['id']),
+      habitId: serializer.fromJson<int>(json['habitId']),
+      date: serializer.fromJson<DateTime>(json['date']),
+      value: serializer.fromJson<int>(json['value']),
+      isCompleted: serializer.fromJson<bool>(json['isCompleted']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'habitId': serializer.toJson<int>(habitId),
+      'date': serializer.toJson<DateTime>(date),
+      'value': serializer.toJson<int>(value),
+      'isCompleted': serializer.toJson<bool>(isCompleted),
+    };
+  }
+
+  HabitLog copyWith(
+          {int? id,
+          int? habitId,
+          DateTime? date,
+          int? value,
+          bool? isCompleted}) =>
+      HabitLog(
+        id: id ?? this.id,
+        habitId: habitId ?? this.habitId,
+        date: date ?? this.date,
+        value: value ?? this.value,
+        isCompleted: isCompleted ?? this.isCompleted,
+      );
+  HabitLog copyWithCompanion(HabitLogsTableCompanion data) {
+    return HabitLog(
+      id: data.id.present ? data.id.value : this.id,
+      habitId: data.habitId.present ? data.habitId.value : this.habitId,
+      date: data.date.present ? data.date.value : this.date,
+      value: data.value.present ? data.value.value : this.value,
+      isCompleted:
+          data.isCompleted.present ? data.isCompleted.value : this.isCompleted,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('HabitLog(')
+          ..write('id: $id, ')
+          ..write('habitId: $habitId, ')
+          ..write('date: $date, ')
+          ..write('value: $value, ')
+          ..write('isCompleted: $isCompleted')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, habitId, date, value, isCompleted);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is HabitLog &&
+          other.id == this.id &&
+          other.habitId == this.habitId &&
+          other.date == this.date &&
+          other.value == this.value &&
+          other.isCompleted == this.isCompleted);
+}
+
+class HabitLogsTableCompanion extends UpdateCompanion<HabitLog> {
+  final Value<int> id;
+  final Value<int> habitId;
+  final Value<DateTime> date;
+  final Value<int> value;
+  final Value<bool> isCompleted;
+  const HabitLogsTableCompanion({
+    this.id = const Value.absent(),
+    this.habitId = const Value.absent(),
+    this.date = const Value.absent(),
+    this.value = const Value.absent(),
+    this.isCompleted = const Value.absent(),
+  });
+  HabitLogsTableCompanion.insert({
+    this.id = const Value.absent(),
+    required int habitId,
+    required DateTime date,
+    this.value = const Value.absent(),
+    this.isCompleted = const Value.absent(),
+  })  : habitId = Value(habitId),
+        date = Value(date);
+  static Insertable<HabitLog> custom({
+    Expression<int>? id,
+    Expression<int>? habitId,
+    Expression<DateTime>? date,
+    Expression<int>? value,
+    Expression<bool>? isCompleted,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (habitId != null) 'habit_id': habitId,
+      if (date != null) 'date': date,
+      if (value != null) 'value': value,
+      if (isCompleted != null) 'is_completed': isCompleted,
+    });
+  }
+
+  HabitLogsTableCompanion copyWith(
+      {Value<int>? id,
+      Value<int>? habitId,
+      Value<DateTime>? date,
+      Value<int>? value,
+      Value<bool>? isCompleted}) {
+    return HabitLogsTableCompanion(
+      id: id ?? this.id,
+      habitId: habitId ?? this.habitId,
+      date: date ?? this.date,
+      value: value ?? this.value,
+      isCompleted: isCompleted ?? this.isCompleted,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (habitId.present) {
+      map['habit_id'] = Variable<int>(habitId.value);
+    }
+    if (date.present) {
+      map['date'] = Variable<DateTime>(date.value);
+    }
+    if (value.present) {
+      map['value'] = Variable<int>(value.value);
+    }
+    if (isCompleted.present) {
+      map['is_completed'] = Variable<bool>(isCompleted.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('HabitLogsTableCompanion(')
+          ..write('id: $id, ')
+          ..write('habitId: $habitId, ')
+          ..write('date: $date, ')
+          ..write('value: $value, ')
+          ..write('isCompleted: $isCompleted')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $TasksTableTable extends TasksTable
+    with TableInfo<$TasksTableTable, TaskItem> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $TasksTableTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+      'id', aliasedName, false,
+      hasAutoIncrement: true,
+      type: DriftSqlType.int,
+      requiredDuringInsert: false,
+      defaultConstraints:
+          GeneratedColumn.constraintIsAlways('PRIMARY KEY AUTOINCREMENT'));
+  static const VerificationMeta _titleMeta = const VerificationMeta('title');
+  @override
+  late final GeneratedColumn<String> title = GeneratedColumn<String>(
+      'title', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _notesMeta = const VerificationMeta('notes');
+  @override
+  late final GeneratedColumn<String> notes = GeneratedColumn<String>(
+      'notes', aliasedName, false,
+      type: DriftSqlType.string,
+      requiredDuringInsert: false,
+      defaultValue: const Constant(''));
+  static const VerificationMeta _dueDateMeta =
+      const VerificationMeta('dueDate');
+  @override
+  late final GeneratedColumn<DateTime> dueDate = GeneratedColumn<DateTime>(
+      'due_date', aliasedName, true,
+      type: DriftSqlType.dateTime, requiredDuringInsert: false);
+  @override
+  late final GeneratedColumnWithTypeConverter<TaskPriority, int> priority =
+      GeneratedColumn<int>('priority', aliasedName, false,
+              type: DriftSqlType.int,
+              requiredDuringInsert: false,
+              defaultValue: Constant(TaskPriority.medium.index))
+          .withConverter<TaskPriority>($TasksTableTable.$converterpriority);
+  static const VerificationMeta _isCompletedMeta =
+      const VerificationMeta('isCompleted');
+  @override
+  late final GeneratedColumn<bool> isCompleted = GeneratedColumn<bool>(
+      'is_completed', aliasedName, false,
+      type: DriftSqlType.bool,
+      requiredDuringInsert: false,
+      defaultConstraints: GeneratedColumn.constraintIsAlways(
+          'CHECK ("is_completed" IN (0, 1))'),
+      defaultValue: const Constant(false));
+  static const VerificationMeta _completedAtMeta =
+      const VerificationMeta('completedAt');
+  @override
+  late final GeneratedColumn<DateTime> completedAt = GeneratedColumn<DateTime>(
+      'completed_at', aliasedName, true,
+      type: DriftSqlType.dateTime, requiredDuringInsert: false);
+  static const VerificationMeta _createdAtMeta =
+      const VerificationMeta('createdAt');
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+      'created_at', aliasedName, false,
+      type: DriftSqlType.dateTime,
+      requiredDuringInsert: false,
+      defaultValue: currentDateAndTime);
+  static const VerificationMeta _sortOrderMeta =
+      const VerificationMeta('sortOrder');
+  @override
+  late final GeneratedColumn<int> sortOrder = GeneratedColumn<int>(
+      'sort_order', aliasedName, false,
+      type: DriftSqlType.int,
+      requiredDuringInsert: false,
+      defaultValue: const Constant(0));
+  @override
+  List<GeneratedColumn> get $columns => [
+        id,
+        title,
+        notes,
+        dueDate,
+        priority,
+        isCompleted,
+        completedAt,
+        createdAt,
+        sortOrder
+      ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'tasks_table';
+  @override
+  VerificationContext validateIntegrity(Insertable<TaskItem> instance,
+      {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('title')) {
+      context.handle(
+          _titleMeta, title.isAcceptableOrUnknown(data['title']!, _titleMeta));
+    } else if (isInserting) {
+      context.missing(_titleMeta);
+    }
+    if (data.containsKey('notes')) {
+      context.handle(
+          _notesMeta, notes.isAcceptableOrUnknown(data['notes']!, _notesMeta));
+    }
+    if (data.containsKey('due_date')) {
+      context.handle(_dueDateMeta,
+          dueDate.isAcceptableOrUnknown(data['due_date']!, _dueDateMeta));
+    }
+    if (data.containsKey('is_completed')) {
+      context.handle(
+          _isCompletedMeta,
+          isCompleted.isAcceptableOrUnknown(
+              data['is_completed']!, _isCompletedMeta));
+    }
+    if (data.containsKey('completed_at')) {
+      context.handle(
+          _completedAtMeta,
+          completedAt.isAcceptableOrUnknown(
+              data['completed_at']!, _completedAtMeta));
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(_createdAtMeta,
+          createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta));
+    }
+    if (data.containsKey('sort_order')) {
+      context.handle(_sortOrderMeta,
+          sortOrder.isAcceptableOrUnknown(data['sort_order']!, _sortOrderMeta));
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  TaskItem map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return TaskItem(
+      id: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}id'])!,
+      title: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}title'])!,
+      notes: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}notes'])!,
+      dueDate: attachedDatabase.typeMapping
+          .read(DriftSqlType.dateTime, data['${effectivePrefix}due_date']),
+      priority: $TasksTableTable.$converterpriority.fromSql(attachedDatabase
+          .typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}priority'])!),
+      isCompleted: attachedDatabase.typeMapping
+          .read(DriftSqlType.bool, data['${effectivePrefix}is_completed'])!,
+      completedAt: attachedDatabase.typeMapping
+          .read(DriftSqlType.dateTime, data['${effectivePrefix}completed_at']),
+      createdAt: attachedDatabase.typeMapping
+          .read(DriftSqlType.dateTime, data['${effectivePrefix}created_at'])!,
+      sortOrder: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}sort_order'])!,
+    );
+  }
+
+  @override
+  $TasksTableTable createAlias(String alias) {
+    return $TasksTableTable(attachedDatabase, alias);
+  }
+
+  static JsonTypeConverter2<TaskPriority, int, int> $converterpriority =
+      const EnumIndexConverter<TaskPriority>(TaskPriority.values);
+}
+
+class TaskItem extends DataClass implements Insertable<TaskItem> {
+  /// Unique ID for the task
+  final int id;
+
+  /// Title of the task
+  final String title;
+
+  /// Optional notes or details for the task
+  final String notes;
+
+  /// Optional due date/time for the task
+  final DateTime? dueDate;
+
+  /// Task priority level
+  final TaskPriority priority;
+
+  /// Whether the task is completed
+  final bool isCompleted;
+
+  /// Timestamp when the task was completed, if completed
+  final DateTime? completedAt;
+
+  /// Timestamp when the task was created
+  final DateTime createdAt;
+
+  /// Manual display sort order
+  final int sortOrder;
+  const TaskItem(
+      {required this.id,
+      required this.title,
+      required this.notes,
+      this.dueDate,
+      required this.priority,
+      required this.isCompleted,
+      this.completedAt,
+      required this.createdAt,
+      required this.sortOrder});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['title'] = Variable<String>(title);
+    map['notes'] = Variable<String>(notes);
+    if (!nullToAbsent || dueDate != null) {
+      map['due_date'] = Variable<DateTime>(dueDate);
+    }
+    {
+      map['priority'] =
+          Variable<int>($TasksTableTable.$converterpriority.toSql(priority));
+    }
+    map['is_completed'] = Variable<bool>(isCompleted);
+    if (!nullToAbsent || completedAt != null) {
+      map['completed_at'] = Variable<DateTime>(completedAt);
+    }
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['sort_order'] = Variable<int>(sortOrder);
+    return map;
+  }
+
+  TasksTableCompanion toCompanion(bool nullToAbsent) {
+    return TasksTableCompanion(
+      id: Value(id),
+      title: Value(title),
+      notes: Value(notes),
+      dueDate: dueDate == null && nullToAbsent
+          ? const Value.absent()
+          : Value(dueDate),
+      priority: Value(priority),
+      isCompleted: Value(isCompleted),
+      completedAt: completedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(completedAt),
+      createdAt: Value(createdAt),
+      sortOrder: Value(sortOrder),
+    );
+  }
+
+  factory TaskItem.fromJson(Map<String, dynamic> json,
+      {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return TaskItem(
+      id: serializer.fromJson<int>(json['id']),
+      title: serializer.fromJson<String>(json['title']),
+      notes: serializer.fromJson<String>(json['notes']),
+      dueDate: serializer.fromJson<DateTime?>(json['dueDate']),
+      priority: $TasksTableTable.$converterpriority
+          .fromJson(serializer.fromJson<int>(json['priority'])),
+      isCompleted: serializer.fromJson<bool>(json['isCompleted']),
+      completedAt: serializer.fromJson<DateTime?>(json['completedAt']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      sortOrder: serializer.fromJson<int>(json['sortOrder']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'title': serializer.toJson<String>(title),
+      'notes': serializer.toJson<String>(notes),
+      'dueDate': serializer.toJson<DateTime?>(dueDate),
+      'priority': serializer
+          .toJson<int>($TasksTableTable.$converterpriority.toJson(priority)),
+      'isCompleted': serializer.toJson<bool>(isCompleted),
+      'completedAt': serializer.toJson<DateTime?>(completedAt),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'sortOrder': serializer.toJson<int>(sortOrder),
+    };
+  }
+
+  TaskItem copyWith(
+          {int? id,
+          String? title,
+          String? notes,
+          Value<DateTime?> dueDate = const Value.absent(),
+          TaskPriority? priority,
+          bool? isCompleted,
+          Value<DateTime?> completedAt = const Value.absent(),
+          DateTime? createdAt,
+          int? sortOrder}) =>
+      TaskItem(
+        id: id ?? this.id,
+        title: title ?? this.title,
+        notes: notes ?? this.notes,
+        dueDate: dueDate.present ? dueDate.value : this.dueDate,
+        priority: priority ?? this.priority,
+        isCompleted: isCompleted ?? this.isCompleted,
+        completedAt: completedAt.present ? completedAt.value : this.completedAt,
+        createdAt: createdAt ?? this.createdAt,
+        sortOrder: sortOrder ?? this.sortOrder,
+      );
+  TaskItem copyWithCompanion(TasksTableCompanion data) {
+    return TaskItem(
+      id: data.id.present ? data.id.value : this.id,
+      title: data.title.present ? data.title.value : this.title,
+      notes: data.notes.present ? data.notes.value : this.notes,
+      dueDate: data.dueDate.present ? data.dueDate.value : this.dueDate,
+      priority: data.priority.present ? data.priority.value : this.priority,
+      isCompleted:
+          data.isCompleted.present ? data.isCompleted.value : this.isCompleted,
+      completedAt:
+          data.completedAt.present ? data.completedAt.value : this.completedAt,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      sortOrder: data.sortOrder.present ? data.sortOrder.value : this.sortOrder,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('TaskItem(')
+          ..write('id: $id, ')
+          ..write('title: $title, ')
+          ..write('notes: $notes, ')
+          ..write('dueDate: $dueDate, ')
+          ..write('priority: $priority, ')
+          ..write('isCompleted: $isCompleted, ')
+          ..write('completedAt: $completedAt, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('sortOrder: $sortOrder')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, title, notes, dueDate, priority,
+      isCompleted, completedAt, createdAt, sortOrder);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is TaskItem &&
+          other.id == this.id &&
+          other.title == this.title &&
+          other.notes == this.notes &&
+          other.dueDate == this.dueDate &&
+          other.priority == this.priority &&
+          other.isCompleted == this.isCompleted &&
+          other.completedAt == this.completedAt &&
+          other.createdAt == this.createdAt &&
+          other.sortOrder == this.sortOrder);
+}
+
+class TasksTableCompanion extends UpdateCompanion<TaskItem> {
+  final Value<int> id;
+  final Value<String> title;
+  final Value<String> notes;
+  final Value<DateTime?> dueDate;
+  final Value<TaskPriority> priority;
+  final Value<bool> isCompleted;
+  final Value<DateTime?> completedAt;
+  final Value<DateTime> createdAt;
+  final Value<int> sortOrder;
+  const TasksTableCompanion({
+    this.id = const Value.absent(),
+    this.title = const Value.absent(),
+    this.notes = const Value.absent(),
+    this.dueDate = const Value.absent(),
+    this.priority = const Value.absent(),
+    this.isCompleted = const Value.absent(),
+    this.completedAt = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.sortOrder = const Value.absent(),
+  });
+  TasksTableCompanion.insert({
+    this.id = const Value.absent(),
+    required String title,
+    this.notes = const Value.absent(),
+    this.dueDate = const Value.absent(),
+    this.priority = const Value.absent(),
+    this.isCompleted = const Value.absent(),
+    this.completedAt = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.sortOrder = const Value.absent(),
+  }) : title = Value(title);
+  static Insertable<TaskItem> custom({
+    Expression<int>? id,
+    Expression<String>? title,
+    Expression<String>? notes,
+    Expression<DateTime>? dueDate,
+    Expression<int>? priority,
+    Expression<bool>? isCompleted,
+    Expression<DateTime>? completedAt,
+    Expression<DateTime>? createdAt,
+    Expression<int>? sortOrder,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (title != null) 'title': title,
+      if (notes != null) 'notes': notes,
+      if (dueDate != null) 'due_date': dueDate,
+      if (priority != null) 'priority': priority,
+      if (isCompleted != null) 'is_completed': isCompleted,
+      if (completedAt != null) 'completed_at': completedAt,
+      if (createdAt != null) 'created_at': createdAt,
+      if (sortOrder != null) 'sort_order': sortOrder,
+    });
+  }
+
+  TasksTableCompanion copyWith(
+      {Value<int>? id,
+      Value<String>? title,
+      Value<String>? notes,
+      Value<DateTime?>? dueDate,
+      Value<TaskPriority>? priority,
+      Value<bool>? isCompleted,
+      Value<DateTime?>? completedAt,
+      Value<DateTime>? createdAt,
+      Value<int>? sortOrder}) {
+    return TasksTableCompanion(
+      id: id ?? this.id,
+      title: title ?? this.title,
+      notes: notes ?? this.notes,
+      dueDate: dueDate ?? this.dueDate,
+      priority: priority ?? this.priority,
+      isCompleted: isCompleted ?? this.isCompleted,
+      completedAt: completedAt ?? this.completedAt,
+      createdAt: createdAt ?? this.createdAt,
+      sortOrder: sortOrder ?? this.sortOrder,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (title.present) {
+      map['title'] = Variable<String>(title.value);
+    }
+    if (notes.present) {
+      map['notes'] = Variable<String>(notes.value);
+    }
+    if (dueDate.present) {
+      map['due_date'] = Variable<DateTime>(dueDate.value);
+    }
+    if (priority.present) {
+      map['priority'] = Variable<int>(
+          $TasksTableTable.$converterpriority.toSql(priority.value));
+    }
+    if (isCompleted.present) {
+      map['is_completed'] = Variable<bool>(isCompleted.value);
+    }
+    if (completedAt.present) {
+      map['completed_at'] = Variable<DateTime>(completedAt.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (sortOrder.present) {
+      map['sort_order'] = Variable<int>(sortOrder.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('TasksTableCompanion(')
+          ..write('id: $id, ')
+          ..write('title: $title, ')
+          ..write('notes: $notes, ')
+          ..write('dueDate: $dueDate, ')
+          ..write('priority: $priority, ')
+          ..write('isCompleted: $isCompleted, ')
+          ..write('completedAt: $completedAt, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('sortOrder: $sortOrder')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $TaskSubtasksTableTable extends TaskSubtasksTable
+    with TableInfo<$TaskSubtasksTableTable, TaskSubtask> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $TaskSubtasksTableTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+      'id', aliasedName, false,
+      hasAutoIncrement: true,
+      type: DriftSqlType.int,
+      requiredDuringInsert: false,
+      defaultConstraints:
+          GeneratedColumn.constraintIsAlways('PRIMARY KEY AUTOINCREMENT'));
+  static const VerificationMeta _taskIdMeta = const VerificationMeta('taskId');
+  @override
+  late final GeneratedColumn<int> taskId = GeneratedColumn<int>(
+      'task_id', aliasedName, false,
+      type: DriftSqlType.int,
+      requiredDuringInsert: true,
+      defaultConstraints: GeneratedColumn.constraintIsAlways(
+          'REFERENCES tasks_table (id) ON DELETE CASCADE'));
+  static const VerificationMeta _titleMeta = const VerificationMeta('title');
+  @override
+  late final GeneratedColumn<String> title = GeneratedColumn<String>(
+      'title', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _isCompletedMeta =
+      const VerificationMeta('isCompleted');
+  @override
+  late final GeneratedColumn<bool> isCompleted = GeneratedColumn<bool>(
+      'is_completed', aliasedName, false,
+      type: DriftSqlType.bool,
+      requiredDuringInsert: false,
+      defaultConstraints: GeneratedColumn.constraintIsAlways(
+          'CHECK ("is_completed" IN (0, 1))'),
+      defaultValue: const Constant(false));
+  static const VerificationMeta _sortOrderMeta =
+      const VerificationMeta('sortOrder');
+  @override
+  late final GeneratedColumn<int> sortOrder = GeneratedColumn<int>(
+      'sort_order', aliasedName, false,
+      type: DriftSqlType.int,
+      requiredDuringInsert: false,
+      defaultValue: const Constant(0));
+  @override
+  List<GeneratedColumn> get $columns =>
+      [id, taskId, title, isCompleted, sortOrder];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'task_subtasks_table';
+  @override
+  VerificationContext validateIntegrity(Insertable<TaskSubtask> instance,
+      {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('task_id')) {
+      context.handle(_taskIdMeta,
+          taskId.isAcceptableOrUnknown(data['task_id']!, _taskIdMeta));
+    } else if (isInserting) {
+      context.missing(_taskIdMeta);
+    }
+    if (data.containsKey('title')) {
+      context.handle(
+          _titleMeta, title.isAcceptableOrUnknown(data['title']!, _titleMeta));
+    } else if (isInserting) {
+      context.missing(_titleMeta);
+    }
+    if (data.containsKey('is_completed')) {
+      context.handle(
+          _isCompletedMeta,
+          isCompleted.isAcceptableOrUnknown(
+              data['is_completed']!, _isCompletedMeta));
+    }
+    if (data.containsKey('sort_order')) {
+      context.handle(_sortOrderMeta,
+          sortOrder.isAcceptableOrUnknown(data['sort_order']!, _sortOrderMeta));
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  TaskSubtask map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return TaskSubtask(
+      id: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}id'])!,
+      taskId: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}task_id'])!,
+      title: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}title'])!,
+      isCompleted: attachedDatabase.typeMapping
+          .read(DriftSqlType.bool, data['${effectivePrefix}is_completed'])!,
+      sortOrder: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}sort_order'])!,
+    );
+  }
+
+  @override
+  $TaskSubtasksTableTable createAlias(String alias) {
+    return $TaskSubtasksTableTable(attachedDatabase, alias);
+  }
+}
+
+class TaskSubtask extends DataClass implements Insertable<TaskSubtask> {
+  /// Unique ID for the subtask
+  final int id;
+
+  /// Foreign key referencing [TasksTable.id]
+  final int taskId;
+
+  /// Title of the subtask
+  final String title;
+
+  /// Whether the subtask is completed
+  final bool isCompleted;
+
+  /// Manual display sort order within the parent task
+  final int sortOrder;
+  const TaskSubtask(
+      {required this.id,
+      required this.taskId,
+      required this.title,
+      required this.isCompleted,
+      required this.sortOrder});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['task_id'] = Variable<int>(taskId);
+    map['title'] = Variable<String>(title);
+    map['is_completed'] = Variable<bool>(isCompleted);
+    map['sort_order'] = Variable<int>(sortOrder);
+    return map;
+  }
+
+  TaskSubtasksTableCompanion toCompanion(bool nullToAbsent) {
+    return TaskSubtasksTableCompanion(
+      id: Value(id),
+      taskId: Value(taskId),
+      title: Value(title),
+      isCompleted: Value(isCompleted),
+      sortOrder: Value(sortOrder),
+    );
+  }
+
+  factory TaskSubtask.fromJson(Map<String, dynamic> json,
+      {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return TaskSubtask(
+      id: serializer.fromJson<int>(json['id']),
+      taskId: serializer.fromJson<int>(json['taskId']),
+      title: serializer.fromJson<String>(json['title']),
+      isCompleted: serializer.fromJson<bool>(json['isCompleted']),
+      sortOrder: serializer.fromJson<int>(json['sortOrder']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'taskId': serializer.toJson<int>(taskId),
+      'title': serializer.toJson<String>(title),
+      'isCompleted': serializer.toJson<bool>(isCompleted),
+      'sortOrder': serializer.toJson<int>(sortOrder),
+    };
+  }
+
+  TaskSubtask copyWith(
+          {int? id,
+          int? taskId,
+          String? title,
+          bool? isCompleted,
+          int? sortOrder}) =>
+      TaskSubtask(
+        id: id ?? this.id,
+        taskId: taskId ?? this.taskId,
+        title: title ?? this.title,
+        isCompleted: isCompleted ?? this.isCompleted,
+        sortOrder: sortOrder ?? this.sortOrder,
+      );
+  TaskSubtask copyWithCompanion(TaskSubtasksTableCompanion data) {
+    return TaskSubtask(
+      id: data.id.present ? data.id.value : this.id,
+      taskId: data.taskId.present ? data.taskId.value : this.taskId,
+      title: data.title.present ? data.title.value : this.title,
+      isCompleted:
+          data.isCompleted.present ? data.isCompleted.value : this.isCompleted,
+      sortOrder: data.sortOrder.present ? data.sortOrder.value : this.sortOrder,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('TaskSubtask(')
+          ..write('id: $id, ')
+          ..write('taskId: $taskId, ')
+          ..write('title: $title, ')
+          ..write('isCompleted: $isCompleted, ')
+          ..write('sortOrder: $sortOrder')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, taskId, title, isCompleted, sortOrder);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is TaskSubtask &&
+          other.id == this.id &&
+          other.taskId == this.taskId &&
+          other.title == this.title &&
+          other.isCompleted == this.isCompleted &&
+          other.sortOrder == this.sortOrder);
+}
+
+class TaskSubtasksTableCompanion extends UpdateCompanion<TaskSubtask> {
+  final Value<int> id;
+  final Value<int> taskId;
+  final Value<String> title;
+  final Value<bool> isCompleted;
+  final Value<int> sortOrder;
+  const TaskSubtasksTableCompanion({
+    this.id = const Value.absent(),
+    this.taskId = const Value.absent(),
+    this.title = const Value.absent(),
+    this.isCompleted = const Value.absent(),
+    this.sortOrder = const Value.absent(),
+  });
+  TaskSubtasksTableCompanion.insert({
+    this.id = const Value.absent(),
+    required int taskId,
+    required String title,
+    this.isCompleted = const Value.absent(),
+    this.sortOrder = const Value.absent(),
+  })  : taskId = Value(taskId),
+        title = Value(title);
+  static Insertable<TaskSubtask> custom({
+    Expression<int>? id,
+    Expression<int>? taskId,
+    Expression<String>? title,
+    Expression<bool>? isCompleted,
+    Expression<int>? sortOrder,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (taskId != null) 'task_id': taskId,
+      if (title != null) 'title': title,
+      if (isCompleted != null) 'is_completed': isCompleted,
+      if (sortOrder != null) 'sort_order': sortOrder,
+    });
+  }
+
+  TaskSubtasksTableCompanion copyWith(
+      {Value<int>? id,
+      Value<int>? taskId,
+      Value<String>? title,
+      Value<bool>? isCompleted,
+      Value<int>? sortOrder}) {
+    return TaskSubtasksTableCompanion(
+      id: id ?? this.id,
+      taskId: taskId ?? this.taskId,
+      title: title ?? this.title,
+      isCompleted: isCompleted ?? this.isCompleted,
+      sortOrder: sortOrder ?? this.sortOrder,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (taskId.present) {
+      map['task_id'] = Variable<int>(taskId.value);
+    }
+    if (title.present) {
+      map['title'] = Variable<String>(title.value);
+    }
+    if (isCompleted.present) {
+      map['is_completed'] = Variable<bool>(isCompleted.value);
+    }
+    if (sortOrder.present) {
+      map['sort_order'] = Variable<int>(sortOrder.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('TaskSubtasksTableCompanion(')
+          ..write('id: $id, ')
+          ..write('taskId: $taskId, ')
+          ..write('title: $title, ')
+          ..write('isCompleted: $isCompleted, ')
+          ..write('sortOrder: $sortOrder')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $NotesTableTable extends NotesTable
+    with TableInfo<$NotesTableTable, NoteItem> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $NotesTableTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+      'id', aliasedName, false,
+      hasAutoIncrement: true,
+      type: DriftSqlType.int,
+      requiredDuringInsert: false,
+      defaultConstraints:
+          GeneratedColumn.constraintIsAlways('PRIMARY KEY AUTOINCREMENT'));
+  static const VerificationMeta _titleMeta = const VerificationMeta('title');
+  @override
+  late final GeneratedColumn<String> title = GeneratedColumn<String>(
+      'title', aliasedName, false,
+      type: DriftSqlType.string,
+      requiredDuringInsert: false,
+      defaultValue: const Constant(''));
+  @override
+  late final GeneratedColumnWithTypeConverter<NoteType, int> noteType =
+      GeneratedColumn<int>('note_type', aliasedName, false,
+              type: DriftSqlType.int,
+              requiredDuringInsert: false,
+              defaultValue: Constant(NoteType.text.index))
+          .withConverter<NoteType>($NotesTableTable.$converternoteType);
+  static const VerificationMeta _contentMeta =
+      const VerificationMeta('content');
+  @override
+  late final GeneratedColumn<String> content = GeneratedColumn<String>(
+      'content', aliasedName, false,
+      type: DriftSqlType.string,
+      requiredDuringInsert: false,
+      defaultValue: const Constant(''));
+  static const VerificationMeta _checklistJsonMeta =
+      const VerificationMeta('checklistJson');
+  @override
+  late final GeneratedColumn<String> checklistJson = GeneratedColumn<String>(
+      'checklist_json', aliasedName, false,
+      type: DriftSqlType.string,
+      requiredDuringInsert: false,
+      defaultValue: const Constant('[]'));
+  static const VerificationMeta _drawingJsonMeta =
+      const VerificationMeta('drawingJson');
+  @override
+  late final GeneratedColumn<String> drawingJson = GeneratedColumn<String>(
+      'drawing_json', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _isPinnedMeta =
+      const VerificationMeta('isPinned');
+  @override
+  late final GeneratedColumn<bool> isPinned = GeneratedColumn<bool>(
+      'is_pinned', aliasedName, false,
+      type: DriftSqlType.bool,
+      requiredDuringInsert: false,
+      defaultConstraints:
+          GeneratedColumn.constraintIsAlways('CHECK ("is_pinned" IN (0, 1))'),
+      defaultValue: const Constant(false));
+  static const VerificationMeta _colorHexMeta =
+      const VerificationMeta('colorHex');
+  @override
+  late final GeneratedColumn<String> colorHex = GeneratedColumn<String>(
+      'color_hex', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _createdAtMeta =
+      const VerificationMeta('createdAt');
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+      'created_at', aliasedName, false,
+      type: DriftSqlType.dateTime,
+      requiredDuringInsert: false,
+      defaultValue: currentDateAndTime);
+  static const VerificationMeta _updatedAtMeta =
+      const VerificationMeta('updatedAt');
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+      'updated_at', aliasedName, false,
+      type: DriftSqlType.dateTime,
+      requiredDuringInsert: false,
+      defaultValue: currentDateAndTime);
+  @override
+  List<GeneratedColumn> get $columns => [
+        id,
+        title,
+        noteType,
+        content,
+        checklistJson,
+        drawingJson,
+        isPinned,
+        colorHex,
+        createdAt,
+        updatedAt
+      ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'notes_table';
+  @override
+  VerificationContext validateIntegrity(Insertable<NoteItem> instance,
+      {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('title')) {
+      context.handle(
+          _titleMeta, title.isAcceptableOrUnknown(data['title']!, _titleMeta));
+    }
+    if (data.containsKey('content')) {
+      context.handle(_contentMeta,
+          content.isAcceptableOrUnknown(data['content']!, _contentMeta));
+    }
+    if (data.containsKey('checklist_json')) {
+      context.handle(
+          _checklistJsonMeta,
+          checklistJson.isAcceptableOrUnknown(
+              data['checklist_json']!, _checklistJsonMeta));
+    }
+    if (data.containsKey('drawing_json')) {
+      context.handle(
+          _drawingJsonMeta,
+          drawingJson.isAcceptableOrUnknown(
+              data['drawing_json']!, _drawingJsonMeta));
+    }
+    if (data.containsKey('is_pinned')) {
+      context.handle(_isPinnedMeta,
+          isPinned.isAcceptableOrUnknown(data['is_pinned']!, _isPinnedMeta));
+    }
+    if (data.containsKey('color_hex')) {
+      context.handle(_colorHexMeta,
+          colorHex.isAcceptableOrUnknown(data['color_hex']!, _colorHexMeta));
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(_createdAtMeta,
+          createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta));
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(_updatedAtMeta,
+          updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta));
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  NoteItem map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return NoteItem(
+      id: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}id'])!,
+      title: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}title'])!,
+      noteType: $NotesTableTable.$converternoteType.fromSql(attachedDatabase
+          .typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}note_type'])!),
+      content: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}content'])!,
+      checklistJson: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}checklist_json'])!,
+      drawingJson: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}drawing_json']),
+      isPinned: attachedDatabase.typeMapping
+          .read(DriftSqlType.bool, data['${effectivePrefix}is_pinned'])!,
+      colorHex: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}color_hex']),
+      createdAt: attachedDatabase.typeMapping
+          .read(DriftSqlType.dateTime, data['${effectivePrefix}created_at'])!,
+      updatedAt: attachedDatabase.typeMapping
+          .read(DriftSqlType.dateTime, data['${effectivePrefix}updated_at'])!,
+    );
+  }
+
+  @override
+  $NotesTableTable createAlias(String alias) {
+    return $NotesTableTable(attachedDatabase, alias);
+  }
+
+  static JsonTypeConverter2<NoteType, int, int> $converternoteType =
+      const EnumIndexConverter<NoteType>(NoteType.values);
+}
+
+class NoteItem extends DataClass implements Insertable<NoteItem> {
+  /// Unique ID for the note
+  final int id;
+
+  /// Optional title of the note
+  final String title;
+
+  /// Type of note (text, checklist, or drawing)
+  final NoteType noteType;
+
+  /// Plain text body for text notes
+  final String content;
+
+  /// JSON-encoded list of checklist items
+  final String checklistJson;
+
+  /// Optional JSON-encoded vector ink document for drawing notes
+  final String? drawingJson;
+
+  /// Whether the note is pinned to the top
+  final bool isPinned;
+
+  /// Optional background tint hex color (e.g. '#FFF3E0')
+  final String? colorHex;
+
+  /// Timestamp when the note was created
+  final DateTime createdAt;
+
+  /// Timestamp when the note was last modified
+  final DateTime updatedAt;
+  const NoteItem(
+      {required this.id,
+      required this.title,
+      required this.noteType,
+      required this.content,
+      required this.checklistJson,
+      this.drawingJson,
+      required this.isPinned,
+      this.colorHex,
+      required this.createdAt,
+      required this.updatedAt});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['title'] = Variable<String>(title);
+    {
+      map['note_type'] =
+          Variable<int>($NotesTableTable.$converternoteType.toSql(noteType));
+    }
+    map['content'] = Variable<String>(content);
+    map['checklist_json'] = Variable<String>(checklistJson);
+    if (!nullToAbsent || drawingJson != null) {
+      map['drawing_json'] = Variable<String>(drawingJson);
+    }
+    map['is_pinned'] = Variable<bool>(isPinned);
+    if (!nullToAbsent || colorHex != null) {
+      map['color_hex'] = Variable<String>(colorHex);
+    }
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    return map;
+  }
+
+  NotesTableCompanion toCompanion(bool nullToAbsent) {
+    return NotesTableCompanion(
+      id: Value(id),
+      title: Value(title),
+      noteType: Value(noteType),
+      content: Value(content),
+      checklistJson: Value(checklistJson),
+      drawingJson: drawingJson == null && nullToAbsent
+          ? const Value.absent()
+          : Value(drawingJson),
+      isPinned: Value(isPinned),
+      colorHex: colorHex == null && nullToAbsent
+          ? const Value.absent()
+          : Value(colorHex),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+    );
+  }
+
+  factory NoteItem.fromJson(Map<String, dynamic> json,
+      {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return NoteItem(
+      id: serializer.fromJson<int>(json['id']),
+      title: serializer.fromJson<String>(json['title']),
+      noteType: $NotesTableTable.$converternoteType
+          .fromJson(serializer.fromJson<int>(json['noteType'])),
+      content: serializer.fromJson<String>(json['content']),
+      checklistJson: serializer.fromJson<String>(json['checklistJson']),
+      drawingJson: serializer.fromJson<String?>(json['drawingJson']),
+      isPinned: serializer.fromJson<bool>(json['isPinned']),
+      colorHex: serializer.fromJson<String?>(json['colorHex']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'title': serializer.toJson<String>(title),
+      'noteType': serializer
+          .toJson<int>($NotesTableTable.$converternoteType.toJson(noteType)),
+      'content': serializer.toJson<String>(content),
+      'checklistJson': serializer.toJson<String>(checklistJson),
+      'drawingJson': serializer.toJson<String?>(drawingJson),
+      'isPinned': serializer.toJson<bool>(isPinned),
+      'colorHex': serializer.toJson<String?>(colorHex),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+    };
+  }
+
+  NoteItem copyWith(
+          {int? id,
+          String? title,
+          NoteType? noteType,
+          String? content,
+          String? checklistJson,
+          Value<String?> drawingJson = const Value.absent(),
+          bool? isPinned,
+          Value<String?> colorHex = const Value.absent(),
+          DateTime? createdAt,
+          DateTime? updatedAt}) =>
+      NoteItem(
+        id: id ?? this.id,
+        title: title ?? this.title,
+        noteType: noteType ?? this.noteType,
+        content: content ?? this.content,
+        checklistJson: checklistJson ?? this.checklistJson,
+        drawingJson: drawingJson.present ? drawingJson.value : this.drawingJson,
+        isPinned: isPinned ?? this.isPinned,
+        colorHex: colorHex.present ? colorHex.value : this.colorHex,
+        createdAt: createdAt ?? this.createdAt,
+        updatedAt: updatedAt ?? this.updatedAt,
+      );
+  NoteItem copyWithCompanion(NotesTableCompanion data) {
+    return NoteItem(
+      id: data.id.present ? data.id.value : this.id,
+      title: data.title.present ? data.title.value : this.title,
+      noteType: data.noteType.present ? data.noteType.value : this.noteType,
+      content: data.content.present ? data.content.value : this.content,
+      checklistJson: data.checklistJson.present
+          ? data.checklistJson.value
+          : this.checklistJson,
+      drawingJson:
+          data.drawingJson.present ? data.drawingJson.value : this.drawingJson,
+      isPinned: data.isPinned.present ? data.isPinned.value : this.isPinned,
+      colorHex: data.colorHex.present ? data.colorHex.value : this.colorHex,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('NoteItem(')
+          ..write('id: $id, ')
+          ..write('title: $title, ')
+          ..write('noteType: $noteType, ')
+          ..write('content: $content, ')
+          ..write('checklistJson: $checklistJson, ')
+          ..write('drawingJson: $drawingJson, ')
+          ..write('isPinned: $isPinned, ')
+          ..write('colorHex: $colorHex, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, title, noteType, content, checklistJson,
+      drawingJson, isPinned, colorHex, createdAt, updatedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is NoteItem &&
+          other.id == this.id &&
+          other.title == this.title &&
+          other.noteType == this.noteType &&
+          other.content == this.content &&
+          other.checklistJson == this.checklistJson &&
+          other.drawingJson == this.drawingJson &&
+          other.isPinned == this.isPinned &&
+          other.colorHex == this.colorHex &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt);
+}
+
+class NotesTableCompanion extends UpdateCompanion<NoteItem> {
+  final Value<int> id;
+  final Value<String> title;
+  final Value<NoteType> noteType;
+  final Value<String> content;
+  final Value<String> checklistJson;
+  final Value<String?> drawingJson;
+  final Value<bool> isPinned;
+  final Value<String?> colorHex;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  const NotesTableCompanion({
+    this.id = const Value.absent(),
+    this.title = const Value.absent(),
+    this.noteType = const Value.absent(),
+    this.content = const Value.absent(),
+    this.checklistJson = const Value.absent(),
+    this.drawingJson = const Value.absent(),
+    this.isPinned = const Value.absent(),
+    this.colorHex = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+  });
+  NotesTableCompanion.insert({
+    this.id = const Value.absent(),
+    this.title = const Value.absent(),
+    this.noteType = const Value.absent(),
+    this.content = const Value.absent(),
+    this.checklistJson = const Value.absent(),
+    this.drawingJson = const Value.absent(),
+    this.isPinned = const Value.absent(),
+    this.colorHex = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+  });
+  static Insertable<NoteItem> custom({
+    Expression<int>? id,
+    Expression<String>? title,
+    Expression<int>? noteType,
+    Expression<String>? content,
+    Expression<String>? checklistJson,
+    Expression<String>? drawingJson,
+    Expression<bool>? isPinned,
+    Expression<String>? colorHex,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (title != null) 'title': title,
+      if (noteType != null) 'note_type': noteType,
+      if (content != null) 'content': content,
+      if (checklistJson != null) 'checklist_json': checklistJson,
+      if (drawingJson != null) 'drawing_json': drawingJson,
+      if (isPinned != null) 'is_pinned': isPinned,
+      if (colorHex != null) 'color_hex': colorHex,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+    });
+  }
+
+  NotesTableCompanion copyWith(
+      {Value<int>? id,
+      Value<String>? title,
+      Value<NoteType>? noteType,
+      Value<String>? content,
+      Value<String>? checklistJson,
+      Value<String?>? drawingJson,
+      Value<bool>? isPinned,
+      Value<String?>? colorHex,
+      Value<DateTime>? createdAt,
+      Value<DateTime>? updatedAt}) {
+    return NotesTableCompanion(
+      id: id ?? this.id,
+      title: title ?? this.title,
+      noteType: noteType ?? this.noteType,
+      content: content ?? this.content,
+      checklistJson: checklistJson ?? this.checklistJson,
+      drawingJson: drawingJson ?? this.drawingJson,
+      isPinned: isPinned ?? this.isPinned,
+      colorHex: colorHex ?? this.colorHex,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (title.present) {
+      map['title'] = Variable<String>(title.value);
+    }
+    if (noteType.present) {
+      map['note_type'] = Variable<int>(
+          $NotesTableTable.$converternoteType.toSql(noteType.value));
+    }
+    if (content.present) {
+      map['content'] = Variable<String>(content.value);
+    }
+    if (checklistJson.present) {
+      map['checklist_json'] = Variable<String>(checklistJson.value);
+    }
+    if (drawingJson.present) {
+      map['drawing_json'] = Variable<String>(drawingJson.value);
+    }
+    if (isPinned.present) {
+      map['is_pinned'] = Variable<bool>(isPinned.value);
+    }
+    if (colorHex.present) {
+      map['color_hex'] = Variable<String>(colorHex.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('NotesTableCompanion(')
+          ..write('id: $id, ')
+          ..write('title: $title, ')
+          ..write('noteType: $noteType, ')
+          ..write('content: $content, ')
+          ..write('checklistJson: $checklistJson, ')
+          ..write('drawingJson: $drawingJson, ')
+          ..write('isPinned: $isPinned, ')
+          ..write('colorHex: $colorHex, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -6010,6 +8400,12 @@ abstract class _$AppDatabase extends GeneratedDatabase {
       $NotificationSettingsTableTable(this);
   late final $NotificationsTableTable notificationsTable =
       $NotificationsTableTable(this);
+  late final $HabitsTableTable habitsTable = $HabitsTableTable(this);
+  late final $HabitLogsTableTable habitLogsTable = $HabitLogsTableTable(this);
+  late final $TasksTableTable tasksTable = $TasksTableTable(this);
+  late final $TaskSubtasksTableTable taskSubtasksTable =
+      $TaskSubtasksTableTable(this);
+  late final $NotesTableTable notesTable = $NotesTableTable(this);
   late final UniqueRecordsDao uniqueRecordsDao =
       UniqueRecordsDao(this as AppDatabase);
   late final DynamicRecordsDao dynamicRecordsDao =
@@ -6032,8 +8428,32 @@ abstract class _$AppDatabase extends GeneratedDatabase {
         sharedUniqueDataTable,
         appUsageTable,
         notificationSettingsTable,
-        notificationsTable
+        notificationsTable,
+        habitsTable,
+        habitLogsTable,
+        tasksTable,
+        taskSubtasksTable,
+        notesTable
       ];
+  @override
+  StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules(
+        [
+          WritePropagation(
+            on: TableUpdateQuery.onTableName('habits_table',
+                limitUpdateKind: UpdateKind.delete),
+            result: [
+              TableUpdate('habit_logs_table', kind: UpdateKind.delete),
+            ],
+          ),
+          WritePropagation(
+            on: TableUpdateQuery.onTableName('tasks_table',
+                limitUpdateKind: UpdateKind.delete),
+            result: [
+              TableUpdate('task_subtasks_table', kind: UpdateKind.delete),
+            ],
+          ),
+        ],
+      );
 }
 
 typedef $$AppRestrictionTableTableCreateCompanionBuilder
@@ -7246,6 +9666,8 @@ typedef $$MindfulSettingsTableTableCreateCompanionBuilder
   Value<DateTime> lastEmergencyUsed,
   Value<bool> isOnboardingDone,
   Value<String> appVersion,
+  Value<List<String>> glanceCardOrder,
+  Value<List<String>> hiddenGlanceCards,
 });
 typedef $$MindfulSettingsTableTableUpdateCompanionBuilder
     = MindfulSettingsTableCompanion Function({
@@ -7262,6 +9684,8 @@ typedef $$MindfulSettingsTableTableUpdateCompanionBuilder
   Value<DateTime> lastEmergencyUsed,
   Value<bool> isOnboardingDone,
   Value<String> appVersion,
+  Value<List<String>> glanceCardOrder,
+  Value<List<String>> hiddenGlanceCards,
 });
 
 class $$MindfulSettingsTableTableFilterComposer
@@ -7320,6 +9744,16 @@ class $$MindfulSettingsTableTableFilterComposer
 
   ColumnFilters<String> get appVersion => $composableBuilder(
       column: $table.appVersion, builder: (column) => ColumnFilters(column));
+
+  ColumnWithTypeConverterFilters<List<String>, List<String>, String>
+      get glanceCardOrder => $composableBuilder(
+          column: $table.glanceCardOrder,
+          builder: (column) => ColumnWithTypeConverterFilters(column));
+
+  ColumnWithTypeConverterFilters<List<String>, List<String>, String>
+      get hiddenGlanceCards => $composableBuilder(
+          column: $table.hiddenGlanceCards,
+          builder: (column) => ColumnWithTypeConverterFilters(column));
 }
 
 class $$MindfulSettingsTableTableOrderingComposer
@@ -7376,6 +9810,14 @@ class $$MindfulSettingsTableTableOrderingComposer
 
   ColumnOrderings<String> get appVersion => $composableBuilder(
       column: $table.appVersion, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get glanceCardOrder => $composableBuilder(
+      column: $table.glanceCardOrder,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get hiddenGlanceCards => $composableBuilder(
+      column: $table.hiddenGlanceCards,
+      builder: (column) => ColumnOrderings(column));
 }
 
 class $$MindfulSettingsTableTableAnnotationComposer
@@ -7426,6 +9868,14 @@ class $$MindfulSettingsTableTableAnnotationComposer
 
   GeneratedColumn<String> get appVersion => $composableBuilder(
       column: $table.appVersion, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<List<String>, String> get glanceCardOrder =>
+      $composableBuilder(
+          column: $table.glanceCardOrder, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<List<String>, String>
+      get hiddenGlanceCards => $composableBuilder(
+          column: $table.hiddenGlanceCards, builder: (column) => column);
 }
 
 class $$MindfulSettingsTableTableTableManager extends RootTableManager<
@@ -7470,6 +9920,8 @@ class $$MindfulSettingsTableTableTableManager extends RootTableManager<
             Value<DateTime> lastEmergencyUsed = const Value.absent(),
             Value<bool> isOnboardingDone = const Value.absent(),
             Value<String> appVersion = const Value.absent(),
+            Value<List<String>> glanceCardOrder = const Value.absent(),
+            Value<List<String>> hiddenGlanceCards = const Value.absent(),
           }) =>
               MindfulSettingsTableCompanion(
             id: id,
@@ -7485,6 +9937,8 @@ class $$MindfulSettingsTableTableTableManager extends RootTableManager<
             lastEmergencyUsed: lastEmergencyUsed,
             isOnboardingDone: isOnboardingDone,
             appVersion: appVersion,
+            glanceCardOrder: glanceCardOrder,
+            hiddenGlanceCards: hiddenGlanceCards,
           ),
           createCompanionCallback: ({
             Value<int> id = const Value.absent(),
@@ -7500,6 +9954,8 @@ class $$MindfulSettingsTableTableTableManager extends RootTableManager<
             Value<DateTime> lastEmergencyUsed = const Value.absent(),
             Value<bool> isOnboardingDone = const Value.absent(),
             Value<String> appVersion = const Value.absent(),
+            Value<List<String>> glanceCardOrder = const Value.absent(),
+            Value<List<String>> hiddenGlanceCards = const Value.absent(),
           }) =>
               MindfulSettingsTableCompanion.insert(
             id: id,
@@ -7515,6 +9971,8 @@ class $$MindfulSettingsTableTableTableManager extends RootTableManager<
             lastEmergencyUsed: lastEmergencyUsed,
             isOnboardingDone: isOnboardingDone,
             appVersion: appVersion,
+            glanceCardOrder: glanceCardOrder,
+            hiddenGlanceCards: hiddenGlanceCards,
           ),
           withReferenceMapper: (p0) => p0
               .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
@@ -8975,6 +11433,1479 @@ typedef $$NotificationsTableTableProcessedTableManager = ProcessedTableManager<
     ),
     Notification,
     PrefetchHooks Function()>;
+typedef $$HabitsTableTableCreateCompanionBuilder = HabitsTableCompanion
+    Function({
+  Value<int> id,
+  required String name,
+  Value<String> description,
+  Value<int> iconIndex,
+  Value<String> colorHex,
+  Value<List<bool>> scheduledDays,
+  Value<HabitGoalType> goalType,
+  Value<int> goalTarget,
+  Value<String> goalUnit,
+  Value<String> reminderTimesJson,
+  Value<bool> isArchived,
+  Value<DateTime> createdAt,
+  Value<int> sortOrder,
+});
+typedef $$HabitsTableTableUpdateCompanionBuilder = HabitsTableCompanion
+    Function({
+  Value<int> id,
+  Value<String> name,
+  Value<String> description,
+  Value<int> iconIndex,
+  Value<String> colorHex,
+  Value<List<bool>> scheduledDays,
+  Value<HabitGoalType> goalType,
+  Value<int> goalTarget,
+  Value<String> goalUnit,
+  Value<String> reminderTimesJson,
+  Value<bool> isArchived,
+  Value<DateTime> createdAt,
+  Value<int> sortOrder,
+});
+
+final class $$HabitsTableTableReferences
+    extends BaseReferences<_$AppDatabase, $HabitsTableTable, Habit> {
+  $$HabitsTableTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static MultiTypedResultKey<$HabitLogsTableTable, List<HabitLog>>
+      _habitLogsTableRefsTable(_$AppDatabase db) =>
+          MultiTypedResultKey.fromTable(db.habitLogsTable,
+              aliasName: $_aliasNameGenerator(
+                  db.habitsTable.id, db.habitLogsTable.habitId));
+
+  $$HabitLogsTableTableProcessedTableManager get habitLogsTableRefs {
+    final manager = $$HabitLogsTableTableTableManager($_db, $_db.habitLogsTable)
+        .filter((f) => f.habitId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_habitLogsTableRefsTable($_db));
+    return ProcessedTableManager(
+        manager.$state.copyWith(prefetchedData: cache));
+  }
+}
+
+class $$HabitsTableTableFilterComposer
+    extends Composer<_$AppDatabase, $HabitsTableTable> {
+  $$HabitsTableTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get name => $composableBuilder(
+      column: $table.name, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get description => $composableBuilder(
+      column: $table.description, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get iconIndex => $composableBuilder(
+      column: $table.iconIndex, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get colorHex => $composableBuilder(
+      column: $table.colorHex, builder: (column) => ColumnFilters(column));
+
+  ColumnWithTypeConverterFilters<List<bool>, List<bool>, String>
+      get scheduledDays => $composableBuilder(
+          column: $table.scheduledDays,
+          builder: (column) => ColumnWithTypeConverterFilters(column));
+
+  ColumnWithTypeConverterFilters<HabitGoalType, HabitGoalType, int>
+      get goalType => $composableBuilder(
+          column: $table.goalType,
+          builder: (column) => ColumnWithTypeConverterFilters(column));
+
+  ColumnFilters<int> get goalTarget => $composableBuilder(
+      column: $table.goalTarget, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get goalUnit => $composableBuilder(
+      column: $table.goalUnit, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get reminderTimesJson => $composableBuilder(
+      column: $table.reminderTimesJson,
+      builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<bool> get isArchived => $composableBuilder(
+      column: $table.isArchived, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+      column: $table.createdAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get sortOrder => $composableBuilder(
+      column: $table.sortOrder, builder: (column) => ColumnFilters(column));
+
+  Expression<bool> habitLogsTableRefs(
+      Expression<bool> Function($$HabitLogsTableTableFilterComposer f) f) {
+    final $$HabitLogsTableTableFilterComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.id,
+        referencedTable: $db.habitLogsTable,
+        getReferencedColumn: (t) => t.habitId,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$HabitLogsTableTableFilterComposer(
+              $db: $db,
+              $table: $db.habitLogsTable,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return f(composer);
+  }
+}
+
+class $$HabitsTableTableOrderingComposer
+    extends Composer<_$AppDatabase, $HabitsTableTable> {
+  $$HabitsTableTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get name => $composableBuilder(
+      column: $table.name, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get description => $composableBuilder(
+      column: $table.description, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get iconIndex => $composableBuilder(
+      column: $table.iconIndex, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get colorHex => $composableBuilder(
+      column: $table.colorHex, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get scheduledDays => $composableBuilder(
+      column: $table.scheduledDays,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get goalType => $composableBuilder(
+      column: $table.goalType, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get goalTarget => $composableBuilder(
+      column: $table.goalTarget, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get goalUnit => $composableBuilder(
+      column: $table.goalUnit, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get reminderTimesJson => $composableBuilder(
+      column: $table.reminderTimesJson,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<bool> get isArchived => $composableBuilder(
+      column: $table.isArchived, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+      column: $table.createdAt, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get sortOrder => $composableBuilder(
+      column: $table.sortOrder, builder: (column) => ColumnOrderings(column));
+}
+
+class $$HabitsTableTableAnnotationComposer
+    extends Composer<_$AppDatabase, $HabitsTableTable> {
+  $$HabitsTableTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<String> get description => $composableBuilder(
+      column: $table.description, builder: (column) => column);
+
+  GeneratedColumn<int> get iconIndex =>
+      $composableBuilder(column: $table.iconIndex, builder: (column) => column);
+
+  GeneratedColumn<String> get colorHex =>
+      $composableBuilder(column: $table.colorHex, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<List<bool>, String> get scheduledDays =>
+      $composableBuilder(
+          column: $table.scheduledDays, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<HabitGoalType, int> get goalType =>
+      $composableBuilder(column: $table.goalType, builder: (column) => column);
+
+  GeneratedColumn<int> get goalTarget => $composableBuilder(
+      column: $table.goalTarget, builder: (column) => column);
+
+  GeneratedColumn<String> get goalUnit =>
+      $composableBuilder(column: $table.goalUnit, builder: (column) => column);
+
+  GeneratedColumn<String> get reminderTimesJson => $composableBuilder(
+      column: $table.reminderTimesJson, builder: (column) => column);
+
+  GeneratedColumn<bool> get isArchived => $composableBuilder(
+      column: $table.isArchived, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<int> get sortOrder =>
+      $composableBuilder(column: $table.sortOrder, builder: (column) => column);
+
+  Expression<T> habitLogsTableRefs<T extends Object>(
+      Expression<T> Function($$HabitLogsTableTableAnnotationComposer a) f) {
+    final $$HabitLogsTableTableAnnotationComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.id,
+        referencedTable: $db.habitLogsTable,
+        getReferencedColumn: (t) => t.habitId,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$HabitLogsTableTableAnnotationComposer(
+              $db: $db,
+              $table: $db.habitLogsTable,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return f(composer);
+  }
+}
+
+class $$HabitsTableTableTableManager extends RootTableManager<
+    _$AppDatabase,
+    $HabitsTableTable,
+    Habit,
+    $$HabitsTableTableFilterComposer,
+    $$HabitsTableTableOrderingComposer,
+    $$HabitsTableTableAnnotationComposer,
+    $$HabitsTableTableCreateCompanionBuilder,
+    $$HabitsTableTableUpdateCompanionBuilder,
+    (Habit, $$HabitsTableTableReferences),
+    Habit,
+    PrefetchHooks Function({bool habitLogsTableRefs})> {
+  $$HabitsTableTableTableManager(_$AppDatabase db, $HabitsTableTable table)
+      : super(TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$HabitsTableTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$HabitsTableTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$HabitsTableTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback: ({
+            Value<int> id = const Value.absent(),
+            Value<String> name = const Value.absent(),
+            Value<String> description = const Value.absent(),
+            Value<int> iconIndex = const Value.absent(),
+            Value<String> colorHex = const Value.absent(),
+            Value<List<bool>> scheduledDays = const Value.absent(),
+            Value<HabitGoalType> goalType = const Value.absent(),
+            Value<int> goalTarget = const Value.absent(),
+            Value<String> goalUnit = const Value.absent(),
+            Value<String> reminderTimesJson = const Value.absent(),
+            Value<bool> isArchived = const Value.absent(),
+            Value<DateTime> createdAt = const Value.absent(),
+            Value<int> sortOrder = const Value.absent(),
+          }) =>
+              HabitsTableCompanion(
+            id: id,
+            name: name,
+            description: description,
+            iconIndex: iconIndex,
+            colorHex: colorHex,
+            scheduledDays: scheduledDays,
+            goalType: goalType,
+            goalTarget: goalTarget,
+            goalUnit: goalUnit,
+            reminderTimesJson: reminderTimesJson,
+            isArchived: isArchived,
+            createdAt: createdAt,
+            sortOrder: sortOrder,
+          ),
+          createCompanionCallback: ({
+            Value<int> id = const Value.absent(),
+            required String name,
+            Value<String> description = const Value.absent(),
+            Value<int> iconIndex = const Value.absent(),
+            Value<String> colorHex = const Value.absent(),
+            Value<List<bool>> scheduledDays = const Value.absent(),
+            Value<HabitGoalType> goalType = const Value.absent(),
+            Value<int> goalTarget = const Value.absent(),
+            Value<String> goalUnit = const Value.absent(),
+            Value<String> reminderTimesJson = const Value.absent(),
+            Value<bool> isArchived = const Value.absent(),
+            Value<DateTime> createdAt = const Value.absent(),
+            Value<int> sortOrder = const Value.absent(),
+          }) =>
+              HabitsTableCompanion.insert(
+            id: id,
+            name: name,
+            description: description,
+            iconIndex: iconIndex,
+            colorHex: colorHex,
+            scheduledDays: scheduledDays,
+            goalType: goalType,
+            goalTarget: goalTarget,
+            goalUnit: goalUnit,
+            reminderTimesJson: reminderTimesJson,
+            isArchived: isArchived,
+            createdAt: createdAt,
+            sortOrder: sortOrder,
+          ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (
+                    e.readTable(table),
+                    $$HabitsTableTableReferences(db, table, e)
+                  ))
+              .toList(),
+          prefetchHooksCallback: ({habitLogsTableRefs = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [
+                if (habitLogsTableRefs) db.habitLogsTable
+              ],
+              addJoins: null,
+              getPrefetchedDataCallback: (items) async {
+                return [
+                  if (habitLogsTableRefs)
+                    await $_getPrefetchedData<Habit, $HabitsTableTable,
+                            HabitLog>(
+                        currentTable: table,
+                        referencedTable: $$HabitsTableTableReferences
+                            ._habitLogsTableRefsTable(db),
+                        managerFromTypedResult: (p0) =>
+                            $$HabitsTableTableReferences(db, table, p0)
+                                .habitLogsTableRefs,
+                        referencedItemsForCurrentItem: (item,
+                                referencedItems) =>
+                            referencedItems.where((e) => e.habitId == item.id),
+                        typedResults: items)
+                ];
+              },
+            );
+          },
+        ));
+}
+
+typedef $$HabitsTableTableProcessedTableManager = ProcessedTableManager<
+    _$AppDatabase,
+    $HabitsTableTable,
+    Habit,
+    $$HabitsTableTableFilterComposer,
+    $$HabitsTableTableOrderingComposer,
+    $$HabitsTableTableAnnotationComposer,
+    $$HabitsTableTableCreateCompanionBuilder,
+    $$HabitsTableTableUpdateCompanionBuilder,
+    (Habit, $$HabitsTableTableReferences),
+    Habit,
+    PrefetchHooks Function({bool habitLogsTableRefs})>;
+typedef $$HabitLogsTableTableCreateCompanionBuilder = HabitLogsTableCompanion
+    Function({
+  Value<int> id,
+  required int habitId,
+  required DateTime date,
+  Value<int> value,
+  Value<bool> isCompleted,
+});
+typedef $$HabitLogsTableTableUpdateCompanionBuilder = HabitLogsTableCompanion
+    Function({
+  Value<int> id,
+  Value<int> habitId,
+  Value<DateTime> date,
+  Value<int> value,
+  Value<bool> isCompleted,
+});
+
+final class $$HabitLogsTableTableReferences
+    extends BaseReferences<_$AppDatabase, $HabitLogsTableTable, HabitLog> {
+  $$HabitLogsTableTableReferences(
+      super.$_db, super.$_table, super.$_typedResult);
+
+  static $HabitsTableTable _habitIdTable(_$AppDatabase db) =>
+      db.habitsTable.createAlias(
+          $_aliasNameGenerator(db.habitLogsTable.habitId, db.habitsTable.id));
+
+  $$HabitsTableTableProcessedTableManager get habitId {
+    final $_column = $_itemColumn<int>('habit_id')!;
+
+    final manager = $$HabitsTableTableTableManager($_db, $_db.habitsTable)
+        .filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_habitIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+        manager.$state.copyWith(prefetchedData: [item]));
+  }
+}
+
+class $$HabitLogsTableTableFilterComposer
+    extends Composer<_$AppDatabase, $HabitLogsTableTable> {
+  $$HabitLogsTableTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get date => $composableBuilder(
+      column: $table.date, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get value => $composableBuilder(
+      column: $table.value, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<bool> get isCompleted => $composableBuilder(
+      column: $table.isCompleted, builder: (column) => ColumnFilters(column));
+
+  $$HabitsTableTableFilterComposer get habitId {
+    final $$HabitsTableTableFilterComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.habitId,
+        referencedTable: $db.habitsTable,
+        getReferencedColumn: (t) => t.id,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$HabitsTableTableFilterComposer(
+              $db: $db,
+              $table: $db.habitsTable,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return composer;
+  }
+}
+
+class $$HabitLogsTableTableOrderingComposer
+    extends Composer<_$AppDatabase, $HabitLogsTableTable> {
+  $$HabitLogsTableTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get date => $composableBuilder(
+      column: $table.date, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get value => $composableBuilder(
+      column: $table.value, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<bool> get isCompleted => $composableBuilder(
+      column: $table.isCompleted, builder: (column) => ColumnOrderings(column));
+
+  $$HabitsTableTableOrderingComposer get habitId {
+    final $$HabitsTableTableOrderingComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.habitId,
+        referencedTable: $db.habitsTable,
+        getReferencedColumn: (t) => t.id,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$HabitsTableTableOrderingComposer(
+              $db: $db,
+              $table: $db.habitsTable,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return composer;
+  }
+}
+
+class $$HabitLogsTableTableAnnotationComposer
+    extends Composer<_$AppDatabase, $HabitLogsTableTable> {
+  $$HabitLogsTableTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get date =>
+      $composableBuilder(column: $table.date, builder: (column) => column);
+
+  GeneratedColumn<int> get value =>
+      $composableBuilder(column: $table.value, builder: (column) => column);
+
+  GeneratedColumn<bool> get isCompleted => $composableBuilder(
+      column: $table.isCompleted, builder: (column) => column);
+
+  $$HabitsTableTableAnnotationComposer get habitId {
+    final $$HabitsTableTableAnnotationComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.habitId,
+        referencedTable: $db.habitsTable,
+        getReferencedColumn: (t) => t.id,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$HabitsTableTableAnnotationComposer(
+              $db: $db,
+              $table: $db.habitsTable,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return composer;
+  }
+}
+
+class $$HabitLogsTableTableTableManager extends RootTableManager<
+    _$AppDatabase,
+    $HabitLogsTableTable,
+    HabitLog,
+    $$HabitLogsTableTableFilterComposer,
+    $$HabitLogsTableTableOrderingComposer,
+    $$HabitLogsTableTableAnnotationComposer,
+    $$HabitLogsTableTableCreateCompanionBuilder,
+    $$HabitLogsTableTableUpdateCompanionBuilder,
+    (HabitLog, $$HabitLogsTableTableReferences),
+    HabitLog,
+    PrefetchHooks Function({bool habitId})> {
+  $$HabitLogsTableTableTableManager(
+      _$AppDatabase db, $HabitLogsTableTable table)
+      : super(TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$HabitLogsTableTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$HabitLogsTableTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$HabitLogsTableTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback: ({
+            Value<int> id = const Value.absent(),
+            Value<int> habitId = const Value.absent(),
+            Value<DateTime> date = const Value.absent(),
+            Value<int> value = const Value.absent(),
+            Value<bool> isCompleted = const Value.absent(),
+          }) =>
+              HabitLogsTableCompanion(
+            id: id,
+            habitId: habitId,
+            date: date,
+            value: value,
+            isCompleted: isCompleted,
+          ),
+          createCompanionCallback: ({
+            Value<int> id = const Value.absent(),
+            required int habitId,
+            required DateTime date,
+            Value<int> value = const Value.absent(),
+            Value<bool> isCompleted = const Value.absent(),
+          }) =>
+              HabitLogsTableCompanion.insert(
+            id: id,
+            habitId: habitId,
+            date: date,
+            value: value,
+            isCompleted: isCompleted,
+          ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (
+                    e.readTable(table),
+                    $$HabitLogsTableTableReferences(db, table, e)
+                  ))
+              .toList(),
+          prefetchHooksCallback: ({habitId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins: <
+                  T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic>>(state) {
+                if (habitId) {
+                  state = state.withJoin(
+                    currentTable: table,
+                    currentColumn: table.habitId,
+                    referencedTable:
+                        $$HabitLogsTableTableReferences._habitIdTable(db),
+                    referencedColumn:
+                        $$HabitLogsTableTableReferences._habitIdTable(db).id,
+                  ) as T;
+                }
+
+                return state;
+              },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ));
+}
+
+typedef $$HabitLogsTableTableProcessedTableManager = ProcessedTableManager<
+    _$AppDatabase,
+    $HabitLogsTableTable,
+    HabitLog,
+    $$HabitLogsTableTableFilterComposer,
+    $$HabitLogsTableTableOrderingComposer,
+    $$HabitLogsTableTableAnnotationComposer,
+    $$HabitLogsTableTableCreateCompanionBuilder,
+    $$HabitLogsTableTableUpdateCompanionBuilder,
+    (HabitLog, $$HabitLogsTableTableReferences),
+    HabitLog,
+    PrefetchHooks Function({bool habitId})>;
+typedef $$TasksTableTableCreateCompanionBuilder = TasksTableCompanion Function({
+  Value<int> id,
+  required String title,
+  Value<String> notes,
+  Value<DateTime?> dueDate,
+  Value<TaskPriority> priority,
+  Value<bool> isCompleted,
+  Value<DateTime?> completedAt,
+  Value<DateTime> createdAt,
+  Value<int> sortOrder,
+});
+typedef $$TasksTableTableUpdateCompanionBuilder = TasksTableCompanion Function({
+  Value<int> id,
+  Value<String> title,
+  Value<String> notes,
+  Value<DateTime?> dueDate,
+  Value<TaskPriority> priority,
+  Value<bool> isCompleted,
+  Value<DateTime?> completedAt,
+  Value<DateTime> createdAt,
+  Value<int> sortOrder,
+});
+
+final class $$TasksTableTableReferences
+    extends BaseReferences<_$AppDatabase, $TasksTableTable, TaskItem> {
+  $$TasksTableTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static MultiTypedResultKey<$TaskSubtasksTableTable, List<TaskSubtask>>
+      _taskSubtasksTableRefsTable(_$AppDatabase db) =>
+          MultiTypedResultKey.fromTable(db.taskSubtasksTable,
+              aliasName: $_aliasNameGenerator(
+                  db.tasksTable.id, db.taskSubtasksTable.taskId));
+
+  $$TaskSubtasksTableTableProcessedTableManager get taskSubtasksTableRefs {
+    final manager =
+        $$TaskSubtasksTableTableTableManager($_db, $_db.taskSubtasksTable)
+            .filter((f) => f.taskId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache =
+        $_typedResult.readTableOrNull(_taskSubtasksTableRefsTable($_db));
+    return ProcessedTableManager(
+        manager.$state.copyWith(prefetchedData: cache));
+  }
+}
+
+class $$TasksTableTableFilterComposer
+    extends Composer<_$AppDatabase, $TasksTableTable> {
+  $$TasksTableTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get title => $composableBuilder(
+      column: $table.title, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get notes => $composableBuilder(
+      column: $table.notes, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get dueDate => $composableBuilder(
+      column: $table.dueDate, builder: (column) => ColumnFilters(column));
+
+  ColumnWithTypeConverterFilters<TaskPriority, TaskPriority, int>
+      get priority => $composableBuilder(
+          column: $table.priority,
+          builder: (column) => ColumnWithTypeConverterFilters(column));
+
+  ColumnFilters<bool> get isCompleted => $composableBuilder(
+      column: $table.isCompleted, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get completedAt => $composableBuilder(
+      column: $table.completedAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+      column: $table.createdAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get sortOrder => $composableBuilder(
+      column: $table.sortOrder, builder: (column) => ColumnFilters(column));
+
+  Expression<bool> taskSubtasksTableRefs(
+      Expression<bool> Function($$TaskSubtasksTableTableFilterComposer f) f) {
+    final $$TaskSubtasksTableTableFilterComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.id,
+        referencedTable: $db.taskSubtasksTable,
+        getReferencedColumn: (t) => t.taskId,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$TaskSubtasksTableTableFilterComposer(
+              $db: $db,
+              $table: $db.taskSubtasksTable,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return f(composer);
+  }
+}
+
+class $$TasksTableTableOrderingComposer
+    extends Composer<_$AppDatabase, $TasksTableTable> {
+  $$TasksTableTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get title => $composableBuilder(
+      column: $table.title, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get notes => $composableBuilder(
+      column: $table.notes, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get dueDate => $composableBuilder(
+      column: $table.dueDate, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get priority => $composableBuilder(
+      column: $table.priority, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<bool> get isCompleted => $composableBuilder(
+      column: $table.isCompleted, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get completedAt => $composableBuilder(
+      column: $table.completedAt, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+      column: $table.createdAt, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get sortOrder => $composableBuilder(
+      column: $table.sortOrder, builder: (column) => ColumnOrderings(column));
+}
+
+class $$TasksTableTableAnnotationComposer
+    extends Composer<_$AppDatabase, $TasksTableTable> {
+  $$TasksTableTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get title =>
+      $composableBuilder(column: $table.title, builder: (column) => column);
+
+  GeneratedColumn<String> get notes =>
+      $composableBuilder(column: $table.notes, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get dueDate =>
+      $composableBuilder(column: $table.dueDate, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<TaskPriority, int> get priority =>
+      $composableBuilder(column: $table.priority, builder: (column) => column);
+
+  GeneratedColumn<bool> get isCompleted => $composableBuilder(
+      column: $table.isCompleted, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get completedAt => $composableBuilder(
+      column: $table.completedAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<int> get sortOrder =>
+      $composableBuilder(column: $table.sortOrder, builder: (column) => column);
+
+  Expression<T> taskSubtasksTableRefs<T extends Object>(
+      Expression<T> Function($$TaskSubtasksTableTableAnnotationComposer a) f) {
+    final $$TaskSubtasksTableTableAnnotationComposer composer =
+        $composerBuilder(
+            composer: this,
+            getCurrentColumn: (t) => t.id,
+            referencedTable: $db.taskSubtasksTable,
+            getReferencedColumn: (t) => t.taskId,
+            builder: (joinBuilder,
+                    {$addJoinBuilderToRootComposer,
+                    $removeJoinBuilderFromRootComposer}) =>
+                $$TaskSubtasksTableTableAnnotationComposer(
+                  $db: $db,
+                  $table: $db.taskSubtasksTable,
+                  $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                  joinBuilder: joinBuilder,
+                  $removeJoinBuilderFromRootComposer:
+                      $removeJoinBuilderFromRootComposer,
+                ));
+    return f(composer);
+  }
+}
+
+class $$TasksTableTableTableManager extends RootTableManager<
+    _$AppDatabase,
+    $TasksTableTable,
+    TaskItem,
+    $$TasksTableTableFilterComposer,
+    $$TasksTableTableOrderingComposer,
+    $$TasksTableTableAnnotationComposer,
+    $$TasksTableTableCreateCompanionBuilder,
+    $$TasksTableTableUpdateCompanionBuilder,
+    (TaskItem, $$TasksTableTableReferences),
+    TaskItem,
+    PrefetchHooks Function({bool taskSubtasksTableRefs})> {
+  $$TasksTableTableTableManager(_$AppDatabase db, $TasksTableTable table)
+      : super(TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$TasksTableTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$TasksTableTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$TasksTableTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback: ({
+            Value<int> id = const Value.absent(),
+            Value<String> title = const Value.absent(),
+            Value<String> notes = const Value.absent(),
+            Value<DateTime?> dueDate = const Value.absent(),
+            Value<TaskPriority> priority = const Value.absent(),
+            Value<bool> isCompleted = const Value.absent(),
+            Value<DateTime?> completedAt = const Value.absent(),
+            Value<DateTime> createdAt = const Value.absent(),
+            Value<int> sortOrder = const Value.absent(),
+          }) =>
+              TasksTableCompanion(
+            id: id,
+            title: title,
+            notes: notes,
+            dueDate: dueDate,
+            priority: priority,
+            isCompleted: isCompleted,
+            completedAt: completedAt,
+            createdAt: createdAt,
+            sortOrder: sortOrder,
+          ),
+          createCompanionCallback: ({
+            Value<int> id = const Value.absent(),
+            required String title,
+            Value<String> notes = const Value.absent(),
+            Value<DateTime?> dueDate = const Value.absent(),
+            Value<TaskPriority> priority = const Value.absent(),
+            Value<bool> isCompleted = const Value.absent(),
+            Value<DateTime?> completedAt = const Value.absent(),
+            Value<DateTime> createdAt = const Value.absent(),
+            Value<int> sortOrder = const Value.absent(),
+          }) =>
+              TasksTableCompanion.insert(
+            id: id,
+            title: title,
+            notes: notes,
+            dueDate: dueDate,
+            priority: priority,
+            isCompleted: isCompleted,
+            completedAt: completedAt,
+            createdAt: createdAt,
+            sortOrder: sortOrder,
+          ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (
+                    e.readTable(table),
+                    $$TasksTableTableReferences(db, table, e)
+                  ))
+              .toList(),
+          prefetchHooksCallback: ({taskSubtasksTableRefs = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [
+                if (taskSubtasksTableRefs) db.taskSubtasksTable
+              ],
+              addJoins: null,
+              getPrefetchedDataCallback: (items) async {
+                return [
+                  if (taskSubtasksTableRefs)
+                    await $_getPrefetchedData<TaskItem, $TasksTableTable,
+                            TaskSubtask>(
+                        currentTable: table,
+                        referencedTable: $$TasksTableTableReferences
+                            ._taskSubtasksTableRefsTable(db),
+                        managerFromTypedResult: (p0) =>
+                            $$TasksTableTableReferences(db, table, p0)
+                                .taskSubtasksTableRefs,
+                        referencedItemsForCurrentItem: (item,
+                                referencedItems) =>
+                            referencedItems.where((e) => e.taskId == item.id),
+                        typedResults: items)
+                ];
+              },
+            );
+          },
+        ));
+}
+
+typedef $$TasksTableTableProcessedTableManager = ProcessedTableManager<
+    _$AppDatabase,
+    $TasksTableTable,
+    TaskItem,
+    $$TasksTableTableFilterComposer,
+    $$TasksTableTableOrderingComposer,
+    $$TasksTableTableAnnotationComposer,
+    $$TasksTableTableCreateCompanionBuilder,
+    $$TasksTableTableUpdateCompanionBuilder,
+    (TaskItem, $$TasksTableTableReferences),
+    TaskItem,
+    PrefetchHooks Function({bool taskSubtasksTableRefs})>;
+typedef $$TaskSubtasksTableTableCreateCompanionBuilder
+    = TaskSubtasksTableCompanion Function({
+  Value<int> id,
+  required int taskId,
+  required String title,
+  Value<bool> isCompleted,
+  Value<int> sortOrder,
+});
+typedef $$TaskSubtasksTableTableUpdateCompanionBuilder
+    = TaskSubtasksTableCompanion Function({
+  Value<int> id,
+  Value<int> taskId,
+  Value<String> title,
+  Value<bool> isCompleted,
+  Value<int> sortOrder,
+});
+
+final class $$TaskSubtasksTableTableReferences extends BaseReferences<
+    _$AppDatabase, $TaskSubtasksTableTable, TaskSubtask> {
+  $$TaskSubtasksTableTableReferences(
+      super.$_db, super.$_table, super.$_typedResult);
+
+  static $TasksTableTable _taskIdTable(_$AppDatabase db) =>
+      db.tasksTable.createAlias(
+          $_aliasNameGenerator(db.taskSubtasksTable.taskId, db.tasksTable.id));
+
+  $$TasksTableTableProcessedTableManager get taskId {
+    final $_column = $_itemColumn<int>('task_id')!;
+
+    final manager = $$TasksTableTableTableManager($_db, $_db.tasksTable)
+        .filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_taskIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+        manager.$state.copyWith(prefetchedData: [item]));
+  }
+}
+
+class $$TaskSubtasksTableTableFilterComposer
+    extends Composer<_$AppDatabase, $TaskSubtasksTableTable> {
+  $$TaskSubtasksTableTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get title => $composableBuilder(
+      column: $table.title, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<bool> get isCompleted => $composableBuilder(
+      column: $table.isCompleted, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get sortOrder => $composableBuilder(
+      column: $table.sortOrder, builder: (column) => ColumnFilters(column));
+
+  $$TasksTableTableFilterComposer get taskId {
+    final $$TasksTableTableFilterComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.taskId,
+        referencedTable: $db.tasksTable,
+        getReferencedColumn: (t) => t.id,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$TasksTableTableFilterComposer(
+              $db: $db,
+              $table: $db.tasksTable,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return composer;
+  }
+}
+
+class $$TaskSubtasksTableTableOrderingComposer
+    extends Composer<_$AppDatabase, $TaskSubtasksTableTable> {
+  $$TaskSubtasksTableTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get title => $composableBuilder(
+      column: $table.title, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<bool> get isCompleted => $composableBuilder(
+      column: $table.isCompleted, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get sortOrder => $composableBuilder(
+      column: $table.sortOrder, builder: (column) => ColumnOrderings(column));
+
+  $$TasksTableTableOrderingComposer get taskId {
+    final $$TasksTableTableOrderingComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.taskId,
+        referencedTable: $db.tasksTable,
+        getReferencedColumn: (t) => t.id,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$TasksTableTableOrderingComposer(
+              $db: $db,
+              $table: $db.tasksTable,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return composer;
+  }
+}
+
+class $$TaskSubtasksTableTableAnnotationComposer
+    extends Composer<_$AppDatabase, $TaskSubtasksTableTable> {
+  $$TaskSubtasksTableTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get title =>
+      $composableBuilder(column: $table.title, builder: (column) => column);
+
+  GeneratedColumn<bool> get isCompleted => $composableBuilder(
+      column: $table.isCompleted, builder: (column) => column);
+
+  GeneratedColumn<int> get sortOrder =>
+      $composableBuilder(column: $table.sortOrder, builder: (column) => column);
+
+  $$TasksTableTableAnnotationComposer get taskId {
+    final $$TasksTableTableAnnotationComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.taskId,
+        referencedTable: $db.tasksTable,
+        getReferencedColumn: (t) => t.id,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$TasksTableTableAnnotationComposer(
+              $db: $db,
+              $table: $db.tasksTable,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return composer;
+  }
+}
+
+class $$TaskSubtasksTableTableTableManager extends RootTableManager<
+    _$AppDatabase,
+    $TaskSubtasksTableTable,
+    TaskSubtask,
+    $$TaskSubtasksTableTableFilterComposer,
+    $$TaskSubtasksTableTableOrderingComposer,
+    $$TaskSubtasksTableTableAnnotationComposer,
+    $$TaskSubtasksTableTableCreateCompanionBuilder,
+    $$TaskSubtasksTableTableUpdateCompanionBuilder,
+    (TaskSubtask, $$TaskSubtasksTableTableReferences),
+    TaskSubtask,
+    PrefetchHooks Function({bool taskId})> {
+  $$TaskSubtasksTableTableTableManager(
+      _$AppDatabase db, $TaskSubtasksTableTable table)
+      : super(TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$TaskSubtasksTableTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$TaskSubtasksTableTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$TaskSubtasksTableTableAnnotationComposer(
+                  $db: db, $table: table),
+          updateCompanionCallback: ({
+            Value<int> id = const Value.absent(),
+            Value<int> taskId = const Value.absent(),
+            Value<String> title = const Value.absent(),
+            Value<bool> isCompleted = const Value.absent(),
+            Value<int> sortOrder = const Value.absent(),
+          }) =>
+              TaskSubtasksTableCompanion(
+            id: id,
+            taskId: taskId,
+            title: title,
+            isCompleted: isCompleted,
+            sortOrder: sortOrder,
+          ),
+          createCompanionCallback: ({
+            Value<int> id = const Value.absent(),
+            required int taskId,
+            required String title,
+            Value<bool> isCompleted = const Value.absent(),
+            Value<int> sortOrder = const Value.absent(),
+          }) =>
+              TaskSubtasksTableCompanion.insert(
+            id: id,
+            taskId: taskId,
+            title: title,
+            isCompleted: isCompleted,
+            sortOrder: sortOrder,
+          ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (
+                    e.readTable(table),
+                    $$TaskSubtasksTableTableReferences(db, table, e)
+                  ))
+              .toList(),
+          prefetchHooksCallback: ({taskId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins: <
+                  T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic>>(state) {
+                if (taskId) {
+                  state = state.withJoin(
+                    currentTable: table,
+                    currentColumn: table.taskId,
+                    referencedTable:
+                        $$TaskSubtasksTableTableReferences._taskIdTable(db),
+                    referencedColumn:
+                        $$TaskSubtasksTableTableReferences._taskIdTable(db).id,
+                  ) as T;
+                }
+
+                return state;
+              },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ));
+}
+
+typedef $$TaskSubtasksTableTableProcessedTableManager = ProcessedTableManager<
+    _$AppDatabase,
+    $TaskSubtasksTableTable,
+    TaskSubtask,
+    $$TaskSubtasksTableTableFilterComposer,
+    $$TaskSubtasksTableTableOrderingComposer,
+    $$TaskSubtasksTableTableAnnotationComposer,
+    $$TaskSubtasksTableTableCreateCompanionBuilder,
+    $$TaskSubtasksTableTableUpdateCompanionBuilder,
+    (TaskSubtask, $$TaskSubtasksTableTableReferences),
+    TaskSubtask,
+    PrefetchHooks Function({bool taskId})>;
+typedef $$NotesTableTableCreateCompanionBuilder = NotesTableCompanion Function({
+  Value<int> id,
+  Value<String> title,
+  Value<NoteType> noteType,
+  Value<String> content,
+  Value<String> checklistJson,
+  Value<String?> drawingJson,
+  Value<bool> isPinned,
+  Value<String?> colorHex,
+  Value<DateTime> createdAt,
+  Value<DateTime> updatedAt,
+});
+typedef $$NotesTableTableUpdateCompanionBuilder = NotesTableCompanion Function({
+  Value<int> id,
+  Value<String> title,
+  Value<NoteType> noteType,
+  Value<String> content,
+  Value<String> checklistJson,
+  Value<String?> drawingJson,
+  Value<bool> isPinned,
+  Value<String?> colorHex,
+  Value<DateTime> createdAt,
+  Value<DateTime> updatedAt,
+});
+
+class $$NotesTableTableFilterComposer
+    extends Composer<_$AppDatabase, $NotesTableTable> {
+  $$NotesTableTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get title => $composableBuilder(
+      column: $table.title, builder: (column) => ColumnFilters(column));
+
+  ColumnWithTypeConverterFilters<NoteType, NoteType, int> get noteType =>
+      $composableBuilder(
+          column: $table.noteType,
+          builder: (column) => ColumnWithTypeConverterFilters(column));
+
+  ColumnFilters<String> get content => $composableBuilder(
+      column: $table.content, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get checklistJson => $composableBuilder(
+      column: $table.checklistJson, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get drawingJson => $composableBuilder(
+      column: $table.drawingJson, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<bool> get isPinned => $composableBuilder(
+      column: $table.isPinned, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get colorHex => $composableBuilder(
+      column: $table.colorHex, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+      column: $table.createdAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+      column: $table.updatedAt, builder: (column) => ColumnFilters(column));
+}
+
+class $$NotesTableTableOrderingComposer
+    extends Composer<_$AppDatabase, $NotesTableTable> {
+  $$NotesTableTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get title => $composableBuilder(
+      column: $table.title, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get noteType => $composableBuilder(
+      column: $table.noteType, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get content => $composableBuilder(
+      column: $table.content, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get checklistJson => $composableBuilder(
+      column: $table.checklistJson,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get drawingJson => $composableBuilder(
+      column: $table.drawingJson, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<bool> get isPinned => $composableBuilder(
+      column: $table.isPinned, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get colorHex => $composableBuilder(
+      column: $table.colorHex, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+      column: $table.createdAt, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+      column: $table.updatedAt, builder: (column) => ColumnOrderings(column));
+}
+
+class $$NotesTableTableAnnotationComposer
+    extends Composer<_$AppDatabase, $NotesTableTable> {
+  $$NotesTableTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get title =>
+      $composableBuilder(column: $table.title, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<NoteType, int> get noteType =>
+      $composableBuilder(column: $table.noteType, builder: (column) => column);
+
+  GeneratedColumn<String> get content =>
+      $composableBuilder(column: $table.content, builder: (column) => column);
+
+  GeneratedColumn<String> get checklistJson => $composableBuilder(
+      column: $table.checklistJson, builder: (column) => column);
+
+  GeneratedColumn<String> get drawingJson => $composableBuilder(
+      column: $table.drawingJson, builder: (column) => column);
+
+  GeneratedColumn<bool> get isPinned =>
+      $composableBuilder(column: $table.isPinned, builder: (column) => column);
+
+  GeneratedColumn<String> get colorHex =>
+      $composableBuilder(column: $table.colorHex, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+}
+
+class $$NotesTableTableTableManager extends RootTableManager<
+    _$AppDatabase,
+    $NotesTableTable,
+    NoteItem,
+    $$NotesTableTableFilterComposer,
+    $$NotesTableTableOrderingComposer,
+    $$NotesTableTableAnnotationComposer,
+    $$NotesTableTableCreateCompanionBuilder,
+    $$NotesTableTableUpdateCompanionBuilder,
+    (NoteItem, BaseReferences<_$AppDatabase, $NotesTableTable, NoteItem>),
+    NoteItem,
+    PrefetchHooks Function()> {
+  $$NotesTableTableTableManager(_$AppDatabase db, $NotesTableTable table)
+      : super(TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$NotesTableTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$NotesTableTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$NotesTableTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback: ({
+            Value<int> id = const Value.absent(),
+            Value<String> title = const Value.absent(),
+            Value<NoteType> noteType = const Value.absent(),
+            Value<String> content = const Value.absent(),
+            Value<String> checklistJson = const Value.absent(),
+            Value<String?> drawingJson = const Value.absent(),
+            Value<bool> isPinned = const Value.absent(),
+            Value<String?> colorHex = const Value.absent(),
+            Value<DateTime> createdAt = const Value.absent(),
+            Value<DateTime> updatedAt = const Value.absent(),
+          }) =>
+              NotesTableCompanion(
+            id: id,
+            title: title,
+            noteType: noteType,
+            content: content,
+            checklistJson: checklistJson,
+            drawingJson: drawingJson,
+            isPinned: isPinned,
+            colorHex: colorHex,
+            createdAt: createdAt,
+            updatedAt: updatedAt,
+          ),
+          createCompanionCallback: ({
+            Value<int> id = const Value.absent(),
+            Value<String> title = const Value.absent(),
+            Value<NoteType> noteType = const Value.absent(),
+            Value<String> content = const Value.absent(),
+            Value<String> checklistJson = const Value.absent(),
+            Value<String?> drawingJson = const Value.absent(),
+            Value<bool> isPinned = const Value.absent(),
+            Value<String?> colorHex = const Value.absent(),
+            Value<DateTime> createdAt = const Value.absent(),
+            Value<DateTime> updatedAt = const Value.absent(),
+          }) =>
+              NotesTableCompanion.insert(
+            id: id,
+            title: title,
+            noteType: noteType,
+            content: content,
+            checklistJson: checklistJson,
+            drawingJson: drawingJson,
+            isPinned: isPinned,
+            colorHex: colorHex,
+            createdAt: createdAt,
+            updatedAt: updatedAt,
+          ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ));
+}
+
+typedef $$NotesTableTableProcessedTableManager = ProcessedTableManager<
+    _$AppDatabase,
+    $NotesTableTable,
+    NoteItem,
+    $$NotesTableTableFilterComposer,
+    $$NotesTableTableOrderingComposer,
+    $$NotesTableTableAnnotationComposer,
+    $$NotesTableTableCreateCompanionBuilder,
+    $$NotesTableTableUpdateCompanionBuilder,
+    (NoteItem, BaseReferences<_$AppDatabase, $NotesTableTable, NoteItem>),
+    NoteItem,
+    PrefetchHooks Function()>;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -9009,4 +12940,14 @@ class $AppDatabaseManager {
           _db, _db.notificationSettingsTable);
   $$NotificationsTableTableTableManager get notificationsTable =>
       $$NotificationsTableTableTableManager(_db, _db.notificationsTable);
+  $$HabitsTableTableTableManager get habitsTable =>
+      $$HabitsTableTableTableManager(_db, _db.habitsTable);
+  $$HabitLogsTableTableTableManager get habitLogsTable =>
+      $$HabitLogsTableTableTableManager(_db, _db.habitLogsTable);
+  $$TasksTableTableTableManager get tasksTable =>
+      $$TasksTableTableTableManager(_db, _db.tasksTable);
+  $$TaskSubtasksTableTableTableManager get taskSubtasksTable =>
+      $$TaskSubtasksTableTableTableManager(_db, _db.taskSubtasksTable);
+  $$NotesTableTableTableManager get notesTable =>
+      $$NotesTableTableTableManager(_db, _db.notesTable);
 }

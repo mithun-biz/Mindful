@@ -9,6 +9,7 @@
  */
 
 import 'package:flutter/material.dart';
+import 'package:mindful/core/enums/note_type.dart';
 import 'package:mindful/core/enums/usage_type.dart';
 import 'package:mindful/core/extensions/ext_build_context.dart';
 import 'package:mindful/ui/onboarding/onboarding_screen.dart';
@@ -16,12 +17,16 @@ import 'package:mindful/ui/screens/active_session/active_session_screen.dart';
 import 'package:mindful/ui/screens/app_dashboard/app_dashboard_screen.dart';
 import 'package:mindful/ui/screens/change_logs/change_logs_screen.dart';
 import 'package:mindful/ui/screens/focus/focus_screen.dart';
+import 'package:mindful/ui/screens/habits/habits_screen.dart';
 import 'package:mindful/ui/screens/home/home_screen.dart';
+import 'package:mindful/ui/screens/notes/note_editor_screen.dart';
+import 'package:mindful/ui/screens/notes/notes_screen.dart';
 import 'package:mindful/ui/screens/parental_controls/parental_controls_screen.dart';
 import 'package:mindful/ui/screens/restriction_groups/restriction_groups_screen.dart';
 import 'package:mindful/ui/screens/settings/settings_screen.dart';
 import 'package:mindful/ui/screens/shorts_blocking/shorts_blocking_screen.dart';
 import 'package:mindful/ui/screens/notifications/notifications_screen.dart';
+import 'package:mindful/ui/screens/tasks/tasks_screen.dart';
 import 'package:mindful/ui/screens/websites_blocking/websites_blocking_screen.dart';
 import 'package:mindful/ui/splash_screen.dart';
 
@@ -42,6 +47,32 @@ class AppRoutes {
 
   static const String appDashboardPath = '/appDashboard';
   static const String notificationsPath = '/notifications';
+
+  static const String habitsPath = '/habits';
+  static const String tasksPath = '/tasks';
+  static const String notesPath = '/notes';
+  static const String noteEditorPath = '/noteEditor';
+
+  static NoteType? _resolveNoteType(BuildContext context) {
+    final args = ModalRoute.of(context)?.settings.arguments;
+    if (args is! Map) return null;
+    final raw = args['initialType'];
+    if (raw is NoteType) return raw;
+    if (raw is int && raw >= 0 && raw < NoteType.values.length) {
+      return NoteType.values[raw];
+    }
+    if (raw is String) {
+      final index = int.tryParse(raw);
+      if (index != null && index >= 0 && index < NoteType.values.length) {
+        return NoteType.values[index];
+      }
+      final normalized = raw.split('.').last;
+      for (final value in NoteType.values) {
+        if (value.name == normalized) return value;
+      }
+    }
+    return null;
+  }
 
   static final Map<String, Widget Function(BuildContext)> routes = {
     /// Root
@@ -97,6 +128,21 @@ class AppRoutes {
           initialUsageType:
               UsageType.values[(context.resolveParam<int>("usageType") ?? 0) % 2],
           selectedDay: context.resolveParam<DateTime>("day"),
+        ),
+
+    /// Habits screen
+    habitsPath: (context) => const HabitsScreen(),
+
+    /// Tasks & Todos screen
+    tasksPath: (context) => const TasksScreen(),
+
+    /// Notes & Lists screen
+    notesPath: (context) => const NotesScreen(),
+
+    /// Note editor screen
+    noteEditorPath: (context) => NoteEditorScreen(
+          noteId: context.resolveParam<int>('noteId'),
+          initialType: _resolveNoteType(context),
         ),
   };
 }

@@ -8,9 +8,13 @@
  *
  */
 
+import 'dart:convert';
+
 import 'package:drift/drift.dart';
+import 'package:mindful/core/database/converters/string_list_converter.dart';
 import 'package:mindful/core/enums/app_theme_mode.dart';
 import 'package:mindful/core/enums/default_home_tab.dart';
+import 'package:mindful/core/enums/glance_card_type.dart';
 import 'package:mindful/config/app_constants.dart';
 
 @DataClassName("MindfulSettings")
@@ -67,4 +71,14 @@ class MindfulSettingsTable extends Table {
   /// The currently installed version of Mindful.
   /// Mainly used to show changelogs screen.
   TextColumn get appVersion => text().withDefault(const Constant(""))();
+
+  /// Ordered list of dashboard glance card keys ([GlanceCardType.key]).
+  TextColumn get glanceCardOrder => text()
+      .map(const StringListConverter())
+      .withDefault(const Constant(GlanceCardType.defaultKeysJson))();
+
+  /// List of dashboard glance card keys that are currently hidden.
+  TextColumn get hiddenGlanceCards => text()
+      .map(const StringListConverter())
+      .withDefault(Constant(jsonEncode([])))();
 }
