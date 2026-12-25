@@ -12,6 +12,7 @@ import com.mindful.android.generics.ServiceBinder
 import com.mindful.android.helpers.AlarmTasksSchedulingHelper.cancelBedtimeRoutineTasks
 import com.mindful.android.helpers.AlarmTasksSchedulingHelper.cancelNotificationBatchTask
 import com.mindful.android.helpers.AlarmTasksSchedulingHelper.scheduleBedtimeRoutineTasks
+import com.mindful.android.helpers.AlarmTasksSchedulingHelper.scheduleHabitReminders
 import com.mindful.android.helpers.AlarmTasksSchedulingHelper.scheduleNotificationBatchTask
 import com.mindful.android.helpers.device.DeviceAppsHelper.getDeviceAppInfos
 import com.mindful.android.helpers.device.NewActivitiesLaunchHelper
@@ -270,6 +271,14 @@ class FgMethodCallHandler(
                     cancelNotificationBatchTask(context)
                 }
 
+                result.success(true)
+            }
+
+            "syncHabitReminders" -> {
+                scheduleHabitReminders(
+                    context,
+                    call.arguments() ?: "[]"
+                )
                 result.success(true)
             }
 

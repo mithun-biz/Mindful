@@ -54,6 +54,10 @@ class Initializer {
     await MethodChannelService.instance
         .updateNotificationSettings(notificationSettings);
 
+    /// Fetch active habits and reschedule native reminders
+    final habits = await dynamicDao.fetchHabits(includeArchived: false);
+    await MethodChannelService.instance.syncHabitReminders(habits);
+
     debugPrint(
       "All necessary services and schedules are initialized and it took ${DateTime.now().difference(startTimeStamp).inMilliseconds}ms.",
     );

@@ -1119,7 +1119,7 @@ abstract class AppLocalizations {
   /// No description provided for @batch_recap_option_summery_only.
   ///
   /// In en, this message translates to:
-  /// **'Summery only'**
+  /// **'Summary only'**
   String get batch_recap_option_summery_only;
 
   /// No description provided for @batch_recap_option_all_notifications.
@@ -2693,6 +2693,750 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'More details'**
   String get more_details_button;
+
+  /// No description provided for @productivity_heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Productivity'**
+  String get productivity_heading;
+
+  /// No description provided for @habits_tile_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Habits'**
+  String get habits_tile_title;
+
+  /// No description provided for @habits_tile_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Track daily routines and streaks.'**
+  String get habits_tile_subtitle;
+
+  /// No description provided for @tasks_tile_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Tasks & Todos'**
+  String get tasks_tile_title;
+
+  /// No description provided for @tasks_tile_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Organize tasks, priorities, and subtasks.'**
+  String get tasks_tile_subtitle;
+
+  /// No description provided for @notes_tile_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes & Lists'**
+  String get notes_tile_title;
+
+  /// No description provided for @notes_tile_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Capture thoughts, checklists, and sketches.'**
+  String get notes_tile_subtitle;
+
+  /// No description provided for @customize_glance_cards_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Customize glance cards'**
+  String get customize_glance_cards_title;
+
+  /// No description provided for @customize_glance_cards_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reorder or hide cards on your dashboard.'**
+  String get customize_glance_cards_subtitle;
+
+  /// No description provided for @customize_glance_cards_reset.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset defaults'**
+  String get customize_glance_cards_reset;
+
+  /// No description provided for @customize_glance_cards_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag cards to reorder and toggle visibility.'**
+  String get customize_glance_cards_hint;
+
+  /// No description provided for @glance_card_data_total.
+  ///
+  /// In en, this message translates to:
+  /// **'Total data usage'**
+  String get glance_card_data_total;
+
+  /// No description provided for @glance_card_data_mobile.
+  ///
+  /// In en, this message translates to:
+  /// **'Mobile data usage'**
+  String get glance_card_data_mobile;
+
+  /// No description provided for @glance_card_data_wifi.
+  ///
+  /// In en, this message translates to:
+  /// **'Wi-Fi data usage'**
+  String get glance_card_data_wifi;
+
+  /// No description provided for @glance_card_focus_weekly.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly focus time'**
+  String get glance_card_focus_weekly;
+
+  /// No description provided for @glance_card_focus_monthly.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly focus time'**
+  String get glance_card_focus_monthly;
+
+  /// No description provided for @glance_card_focus_lifetime.
+  ///
+  /// In en, this message translates to:
+  /// **'Lifetime focus time'**
+  String get glance_card_focus_lifetime;
+
+  /// No description provided for @glance_cards_all_hidden_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'All glance cards are hidden. Tap customize to show them.'**
+  String get glance_cards_all_hidden_hint;
+
+  /// No description provided for @habits_screen_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Habits'**
+  String get habits_screen_title;
+
+  /// No description provided for @habits_empty_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'No habits yet. Tap + to build your first routine.'**
+  String get habits_empty_hint;
+
+  /// No description provided for @habits_archived_heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Archived'**
+  String get habits_archived_heading;
+
+  /// No description provided for @habits_show_archived.
+  ///
+  /// In en, this message translates to:
+  /// **'Show archived'**
+  String get habits_show_archived;
+
+  /// No description provided for @habits_hide_archived.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide archived'**
+  String get habits_hide_archived;
+
+  /// No description provided for @habit_create_title.
+  ///
+  /// In en, this message translates to:
+  /// **'New habit'**
+  String get habit_create_title;
+
+  /// No description provided for @habit_edit_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit habit'**
+  String get habit_edit_title;
+
+  /// No description provided for @habit_name_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Habit name'**
+  String get habit_name_label;
+
+  /// No description provided for @habit_name_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g., Read 20 pages'**
+  String get habit_name_hint;
+
+  /// No description provided for @habit_description_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Description'**
+  String get habit_description_label;
+
+  /// No description provided for @habit_description_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional note or motivation'**
+  String get habit_description_hint;
+
+  /// No description provided for @habit_color_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Color'**
+  String get habit_color_label;
+
+  /// No description provided for @habit_icon_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Icon'**
+  String get habit_icon_label;
+
+  /// No description provided for @habit_goal_type_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Goal type'**
+  String get habit_goal_type_label;
+
+  /// No description provided for @habit_goal_type_check.
+  ///
+  /// In en, this message translates to:
+  /// **'Check-off'**
+  String get habit_goal_type_check;
+
+  /// No description provided for @habit_goal_type_count.
+  ///
+  /// In en, this message translates to:
+  /// **'Count'**
+  String get habit_goal_type_count;
+
+  /// No description provided for @habit_goal_type_duration.
+  ///
+  /// In en, this message translates to:
+  /// **'Duration'**
+  String get habit_goal_type_duration;
+
+  /// No description provided for @habit_goal_target_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily target'**
+  String get habit_goal_target_label;
+
+  /// No description provided for @habit_goal_unit_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Unit'**
+  String get habit_goal_unit_label;
+
+  /// No description provided for @habit_goal_unit_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g., pages, glasses, min'**
+  String get habit_goal_unit_hint;
+
+  /// No description provided for @habit_schedule_days_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeat on'**
+  String get habit_schedule_days_label;
+
+  /// No description provided for @habit_reminders_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders'**
+  String get habit_reminders_label;
+
+  /// No description provided for @habit_add_reminder_button.
+  ///
+  /// In en, this message translates to:
+  /// **'Add reminder'**
+  String get habit_add_reminder_button;
+
+  /// No description provided for @habit_no_reminders_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'No reminders set.'**
+  String get habit_no_reminders_hint;
+
+  /// No description provided for @habit_archive_action.
+  ///
+  /// In en, this message translates to:
+  /// **'Archive'**
+  String get habit_archive_action;
+
+  /// No description provided for @habit_unarchive_action.
+  ///
+  /// In en, this message translates to:
+  /// **'Unarchive'**
+  String get habit_unarchive_action;
+
+  /// No description provided for @habit_delete_action.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get habit_delete_action;
+
+  /// No description provided for @habit_deleted_snack.
+  ///
+  /// In en, this message translates to:
+  /// **'Habit deleted.'**
+  String get habit_deleted_snack;
+
+  /// No description provided for @habit_streak_current.
+  ///
+  /// In en, this message translates to:
+  /// **'Current streak'**
+  String get habit_streak_current;
+
+  /// No description provided for @habit_streak_best.
+  ///
+  /// In en, this message translates to:
+  /// **'Best streak'**
+  String get habit_streak_best;
+
+  /// No description provided for @habit_heatmap_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Activity heatmap'**
+  String get habit_heatmap_title;
+
+  /// No description provided for @habit_progress_label.
+  ///
+  /// In en, this message translates to:
+  /// **'{current} / {target} {unit}'**
+  String habit_progress_label(num current, num target, String unit);
+
+  /// No description provided for @habit_done_today_count.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {total} done today'**
+  String habit_done_today_count(num done, num total);
+
+  /// No description provided for @tasks_screen_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Tasks & Todos'**
+  String get tasks_screen_title;
+
+  /// No description provided for @tasks_filter_today.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get tasks_filter_today;
+
+  /// No description provided for @tasks_filter_upcoming.
+  ///
+  /// In en, this message translates to:
+  /// **'Upcoming'**
+  String get tasks_filter_upcoming;
+
+  /// No description provided for @tasks_filter_completed.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed'**
+  String get tasks_filter_completed;
+
+  /// No description provided for @tasks_filter_all.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get tasks_filter_all;
+
+  /// No description provided for @tasks_empty_today_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing due today. Enjoy your clear schedule!'**
+  String get tasks_empty_today_hint;
+
+  /// No description provided for @tasks_empty_upcoming_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'No upcoming tasks.'**
+  String get tasks_empty_upcoming_hint;
+
+  /// No description provided for @tasks_empty_completed_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'No completed tasks yet.'**
+  String get tasks_empty_completed_hint;
+
+  /// No description provided for @tasks_empty_all_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'No tasks yet. Tap + to add one.'**
+  String get tasks_empty_all_hint;
+
+  /// No description provided for @task_create_title.
+  ///
+  /// In en, this message translates to:
+  /// **'New task'**
+  String get task_create_title;
+
+  /// No description provided for @task_edit_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit task'**
+  String get task_edit_title;
+
+  /// No description provided for @task_title_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Task title'**
+  String get task_title_label;
+
+  /// No description provided for @task_title_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'What needs to be done?'**
+  String get task_title_hint;
+
+  /// No description provided for @task_notes_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes'**
+  String get task_notes_label;
+
+  /// No description provided for @task_notes_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional details'**
+  String get task_notes_hint;
+
+  /// No description provided for @task_due_date_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Due date'**
+  String get task_due_date_label;
+
+  /// No description provided for @task_no_due_date.
+  ///
+  /// In en, this message translates to:
+  /// **'No due date'**
+  String get task_no_due_date;
+
+  /// No description provided for @task_clear_due_date.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear date'**
+  String get task_clear_due_date;
+
+  /// No description provided for @task_priority_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Priority'**
+  String get task_priority_label;
+
+  /// No description provided for @task_priority_low.
+  ///
+  /// In en, this message translates to:
+  /// **'Low'**
+  String get task_priority_low;
+
+  /// No description provided for @task_priority_medium.
+  ///
+  /// In en, this message translates to:
+  /// **'Medium'**
+  String get task_priority_medium;
+
+  /// No description provided for @task_priority_high.
+  ///
+  /// In en, this message translates to:
+  /// **'High'**
+  String get task_priority_high;
+
+  /// No description provided for @task_subtasks_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Subtasks'**
+  String get task_subtasks_label;
+
+  /// No description provided for @task_add_subtask_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a subtask'**
+  String get task_add_subtask_hint;
+
+  /// No description provided for @task_swipe_complete.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get task_swipe_complete;
+
+  /// No description provided for @task_swipe_undo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get task_swipe_undo;
+
+  /// No description provided for @task_swipe_delete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get task_swipe_delete;
+
+  /// No description provided for @task_deleted_snack.
+  ///
+  /// In en, this message translates to:
+  /// **'Task deleted.'**
+  String get task_deleted_snack;
+
+  /// No description provided for @task_pending_count.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} pending'**
+  String task_pending_count(num count);
+
+  /// No description provided for @notes_screen_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes & Lists'**
+  String get notes_screen_title;
+
+  /// No description provided for @notes_search_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search notes...'**
+  String get notes_search_hint;
+
+  /// No description provided for @notes_filter_all.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get notes_filter_all;
+
+  /// No description provided for @notes_filter_text.
+  ///
+  /// In en, this message translates to:
+  /// **'Text'**
+  String get notes_filter_text;
+
+  /// No description provided for @notes_filter_checklist.
+  ///
+  /// In en, this message translates to:
+  /// **'Checklists'**
+  String get notes_filter_checklist;
+
+  /// No description provided for @notes_filter_drawing.
+  ///
+  /// In en, this message translates to:
+  /// **'Drawings'**
+  String get notes_filter_drawing;
+
+  /// No description provided for @notes_pinned_heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Pinned'**
+  String get notes_pinned_heading;
+
+  /// No description provided for @notes_others_heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Others'**
+  String get notes_others_heading;
+
+  /// No description provided for @notes_empty_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'No notes yet. Create a note, checklist, or drawing.'**
+  String get notes_empty_hint;
+
+  /// No description provided for @notes_search_empty_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'No matching notes found.'**
+  String get notes_search_empty_hint;
+
+  /// No description provided for @note_new_text.
+  ///
+  /// In en, this message translates to:
+  /// **'Text note'**
+  String get note_new_text;
+
+  /// No description provided for @note_new_checklist.
+  ///
+  /// In en, this message translates to:
+  /// **'Checklist'**
+  String get note_new_checklist;
+
+  /// No description provided for @note_new_drawing.
+  ///
+  /// In en, this message translates to:
+  /// **'Drawing'**
+  String get note_new_drawing;
+
+  /// No description provided for @note_title_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Title'**
+  String get note_title_hint;
+
+  /// No description provided for @note_content_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Start writing...'**
+  String get note_content_hint;
+
+  /// No description provided for @note_checklist_add_item.
+  ///
+  /// In en, this message translates to:
+  /// **'Add item'**
+  String get note_checklist_add_item;
+
+  /// No description provided for @note_pin_action.
+  ///
+  /// In en, this message translates to:
+  /// **'Pin'**
+  String get note_pin_action;
+
+  /// No description provided for @note_unpin_action.
+  ///
+  /// In en, this message translates to:
+  /// **'Unpin'**
+  String get note_unpin_action;
+
+  /// No description provided for @note_color_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Note color'**
+  String get note_color_label;
+
+  /// No description provided for @note_delete_action.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get note_delete_action;
+
+  /// No description provided for @note_deleted_snack.
+  ///
+  /// In en, this message translates to:
+  /// **'Note deleted.'**
+  String get note_deleted_snack;
+
+  /// No description provided for @notes_count_label.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No notes} =1{1 note} other{{count} notes}}'**
+  String notes_count_label(num count);
+
+  /// No description provided for @ink_tool_pen.
+  ///
+  /// In en, this message translates to:
+  /// **'Pen'**
+  String get ink_tool_pen;
+
+  /// No description provided for @ink_tool_highlighter.
+  ///
+  /// In en, this message translates to:
+  /// **'Highlighter'**
+  String get ink_tool_highlighter;
+
+  /// No description provided for @ink_tool_eraser.
+  ///
+  /// In en, this message translates to:
+  /// **'Eraser'**
+  String get ink_tool_eraser;
+
+  /// No description provided for @ink_undo_tooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get ink_undo_tooltip;
+
+  /// No description provided for @ink_redo_tooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Redo'**
+  String get ink_redo_tooltip;
+
+  /// No description provided for @ink_clear_canvas.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear canvas'**
+  String get ink_clear_canvas;
+
+  /// No description provided for @ink_clear_dialog_info.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear all strokes from this drawing?'**
+  String get ink_clear_dialog_info;
+
+  /// No description provided for @ink_stroke_width_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Stroke width'**
+  String get ink_stroke_width_label;
+
+  /// No description provided for @ink_color_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Ink color'**
+  String get ink_color_label;
+
+  /// No description provided for @palm_rejection_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Palm rejection'**
+  String get palm_rejection_label;
+
+  /// No description provided for @palm_rejection_off.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get palm_rejection_off;
+
+  /// No description provided for @palm_rejection_off_desc.
+  ///
+  /// In en, this message translates to:
+  /// **'Accepts all touch and stylus input.'**
+  String get palm_rejection_off_desc;
+
+  /// No description provided for @palm_rejection_active_stylus.
+  ///
+  /// In en, this message translates to:
+  /// **'Active stylus only'**
+  String get palm_rejection_active_stylus;
+
+  /// No description provided for @palm_rejection_active_stylus_desc.
+  ///
+  /// In en, this message translates to:
+  /// **'Ignores finger and palm touches while drawing; only stylus input draws.'**
+  String get palm_rejection_active_stylus_desc;
+
+  /// No description provided for @palm_rejection_experimental_radius.
+  ///
+  /// In en, this message translates to:
+  /// **'Radius-based (Experimental)'**
+  String get palm_rejection_experimental_radius;
+
+  /// No description provided for @palm_rejection_experimental_radius_desc.
+  ///
+  /// In en, this message translates to:
+  /// **'Attempts to reject large touch contacts using contact radius. Hardware limitation: many Android touchscreens do not report accurate touch size or distinguish a palm from a finger, so accidental marks may still occur.'**
+  String get palm_rejection_experimental_radius_desc;
+
+  /// No description provided for @palm_rejection_experimental_badge.
+  ///
+  /// In en, this message translates to:
+  /// **'Experimental'**
+  String get palm_rejection_experimental_badge;
+
+  /// No description provided for @wrist_guard_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrist guard'**
+  String get wrist_guard_label;
+
+  /// No description provided for @wrist_guard_desc.
+  ///
+  /// In en, this message translates to:
+  /// **'Places an adjustable protective edge band at the bottom of the canvas to block accidental wrist touches while writing.'**
+  String get wrist_guard_desc;
+
+  /// No description provided for @wrist_guard_height_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Guard height'**
+  String get wrist_guard_height_label;
+
+  /// No description provided for @save_button.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get save_button;
+
+  /// No description provided for @undo_button.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get undo_button;
 }
 
 class _AppLocalizationsDelegate

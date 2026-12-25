@@ -33,6 +33,7 @@ object SharedPrefsHelper {
     private const val PREF_KEY_SHORTS_SCREEN_TIME = "shortsScreenTime"
     private const val PREF_KEY_DND_WAKE_LOCK = "dndWakeLock"
     private const val PREF_KEY_EXCLUDED_APPS = "excludedApps"
+    private const val PREF_KEY_HABIT_REMINDERS_JSON = "habitRemindersJson"
 
     private var mListenablePrefs: SharedPreferences? = null
     private const val LISTENABLE_PREFS_BOX = "UniquePrefs"
@@ -187,6 +188,25 @@ object SharedPrefsHelper {
 
         // fetch it
         return mUniquePrefs!!.getLong(PREF_KEY_SHORTS_SCREEN_TIME, 0L)
+    }
+
+    /**
+     * Fetches the habit reminders JSON string if [value] is null, otherwise stores it.
+     *
+     * @param context The application context.
+     * @param value   The JSON string of habit reminders, or null to read.
+     */
+    fun getSetHabitRemindersJson(context: Context, value: String?): String {
+        checkAndInitializeUniquePrefs(context)
+
+        // store it
+        value?.let {
+            mUniquePrefs!!.edit().putString(PREF_KEY_HABIT_REMINDERS_JSON, it).apply()
+            return it
+        }
+
+        // fetch it
+        return mUniquePrefs!!.getString(PREF_KEY_HABIT_REMINDERS_JSON, "[]") ?: "[]"
     }
 
 

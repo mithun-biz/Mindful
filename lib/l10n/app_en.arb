@@ -612,5 +612,171 @@
     "write_email_tile_subtitle": "You will be redirected to Email app.",
     "privacy_policy_heading": "Privacy policy",
     "privacy_policy_info": "Mindful is committed to protecting your privacy. We do not collect, store, or transfer any type of user data. The app operates entirely offline and does not require an internet connection, ensuring that your personal information remains private and secure on your device. As a Free and Open Source Software (FOSS) application, Mindful guarantees complete transparency and user control over their data.",
-    "more_details_button": "More details"
+    "more_details_button": "More details",
+    "@----------------------------- PRODUCTIVITY & DASHBOARD -----------------------------": {},
+    "productivity_heading": "Productivity",
+    "habits_tile_title": "Habits",
+    "habits_tile_subtitle": "Track daily routines and streaks.",
+    "tasks_tile_title": "Tasks & Todos",
+    "tasks_tile_subtitle": "Organize tasks, priorities, and subtasks.",
+    "notes_tile_title": "Notes & Lists",
+    "notes_tile_subtitle": "Capture thoughts, checklists, and sketches.",
+    "customize_glance_cards_title": "Customize glance cards",
+    "customize_glance_cards_subtitle": "Reorder or hide cards on your dashboard.",
+    "customize_glance_cards_reset": "Reset defaults",
+    "customize_glance_cards_hint": "Drag cards to reorder and toggle visibility.",
+    "glance_card_data_total": "Total data usage",
+    "glance_card_data_mobile": "Mobile data usage",
+    "glance_card_data_wifi": "Wi-Fi data usage",
+    "glance_card_focus_weekly": "Weekly focus time",
+    "glance_card_focus_monthly": "Monthly focus time",
+    "glance_card_focus_lifetime": "Lifetime focus time",
+    "glance_cards_all_hidden_hint": "All glance cards are hidden. Tap customize to show them.",
+    "@----------------------------- HABITS SCREEN -----------------------------": {},
+    "habits_screen_title": "Habits",
+    "habits_empty_hint": "No habits yet. Tap + to build your first routine.",
+    "habits_archived_heading": "Archived",
+    "habits_show_archived": "Show archived",
+    "habits_hide_archived": "Hide archived",
+    "habit_create_title": "New habit",
+    "habit_edit_title": "Edit habit",
+    "habit_name_label": "Habit name",
+    "habit_name_hint": "e.g., Read 20 pages",
+    "habit_description_label": "Description",
+    "habit_description_hint": "Optional note or motivation",
+    "habit_color_label": "Color",
+    "habit_icon_label": "Icon",
+    "habit_goal_type_label": "Goal type",
+    "habit_goal_type_check": "Check-off",
+    "habit_goal_type_count": "Count",
+    "habit_goal_type_duration": "Duration",
+    "habit_goal_target_label": "Daily target",
+    "habit_goal_unit_label": "Unit",
+    "habit_goal_unit_hint": "e.g., pages, glasses, min",
+    "habit_schedule_days_label": "Repeat on",
+    "habit_reminders_label": "Reminders",
+    "habit_add_reminder_button": "Add reminder",
+    "habit_no_reminders_hint": "No reminders set.",
+    "habit_archive_action": "Archive",
+    "habit_unarchive_action": "Unarchive",
+    "habit_delete_action": "Delete",
+    "habit_deleted_snack": "Habit deleted.",
+    "habit_streak_current": "Current streak",
+    "habit_streak_best": "Best streak",
+    "habit_heatmap_title": "Activity heatmap",
+    "habit_progress_label": "{current} / {target} {unit}",
+    "@habit_progress_label": {
+        "placeholders": {
+            "current": {
+                "type": "num"
+            },
+            "target": {
+                "type": "num"
+            },
+            "unit": {
+                "type": "String"
+            }
+        }
+    },
+    "habit_done_today_count": "{done} of {total} done today",
+    "@habit_done_today_count": {
+        "placeholders": {
+            "done": {
+                "type": "num"
+            },
+            "total": {
+                "type": "num"
+            }
+        }
+    },
+    "@----------------------------- TASKS & TODOS SCREEN -----------------------------": {},
+    "tasks_screen_title": "Tasks & Todos",
+    "tasks_filter_today": "Today",
+    "tasks_filter_upcoming": "Upcoming",
+    "tasks_filter_completed": "Completed",
+    "tasks_filter_all": "All",
+    "tasks_empty_today_hint": "Nothing due today. Enjoy your clear schedule!",
+    "tasks_empty_upcoming_hint": "No upcoming tasks.",
+    "tasks_empty_completed_hint": "No completed tasks yet.",
+    "tasks_empty_all_hint": "No tasks yet. Tap + to add one.",
+    "task_create_title": "New task",
+    "task_edit_title": "Edit task",
+    "task_title_label": "Task title",
+    "task_title_hint": "What needs to be done?",
+    "task_notes_label": "Notes",
+    "task_notes_hint": "Optional details",
+    "task_due_date_label": "Due date",
+    "task_no_due_date": "No due date",
+    "task_clear_due_date": "Clear date",
+    "task_priority_label": "Priority",
+    "task_priority_low": "Low",
+    "task_priority_medium": "Medium",
+    "task_priority_high": "High",
+    "task_subtasks_label": "Subtasks",
+    "task_add_subtask_hint": "Add a subtask",
+    "task_swipe_complete": "Done",
+    "task_swipe_undo": "Undo",
+    "task_swipe_delete": "Delete",
+    "task_deleted_snack": "Task deleted.",
+    "task_pending_count": "{count} pending",
+    "@task_pending_count": {
+        "placeholders": {
+            "count": {
+                "type": "num"
+            }
+        }
+    },
+    "@----------------------------- NOTES & LISTS SCREEN -----------------------------": {},
+    "notes_screen_title": "Notes & Lists",
+    "notes_search_hint": "Search notes...",
+    "notes_filter_all": "All",
+    "notes_filter_text": "Text",
+    "notes_filter_checklist": "Checklists",
+    "notes_filter_drawing": "Drawings",
+    "notes_pinned_heading": "Pinned",
+    "notes_others_heading": "Others",
+    "notes_empty_hint": "No notes yet. Create a note, checklist, or drawing.",
+    "notes_search_empty_hint": "No matching notes found.",
+    "note_new_text": "Text note",
+    "note_new_checklist": "Checklist",
+    "note_new_drawing": "Drawing",
+    "note_title_hint": "Title",
+    "note_content_hint": "Start writing...",
+    "note_checklist_add_item": "Add item",
+    "note_pin_action": "Pin",
+    "note_unpin_action": "Unpin",
+    "note_color_label": "Note color",
+    "note_delete_action": "Delete",
+    "note_deleted_snack": "Note deleted.",
+    "notes_count_label": "{count, plural, =0{No notes} =1{1 note} other{{count} notes}}",
+    "@notes_count_label": {
+        "placeholders": {
+            "count": {
+                "type": "num"
+            }
+        }
+    },
+    "@----------------------------- VECTOR INK CANVAS & PALM REJECTION -----------------------------": {},
+    "ink_tool_pen": "Pen",
+    "ink_tool_highlighter": "Highlighter",
+    "ink_tool_eraser": "Eraser",
+    "ink_undo_tooltip": "Undo",
+    "ink_redo_tooltip": "Redo",
+    "ink_clear_canvas": "Clear canvas",
+    "ink_clear_dialog_info": "Clear all strokes from this drawing?",
+    "ink_stroke_width_label": "Stroke width",
+    "ink_color_label": "Ink color",
+    "palm_rejection_label": "Palm rejection",
+    "palm_rejection_off": "Off",
+    "palm_rejection_off_desc": "Accepts all touch and stylus input.",
+    "palm_rejection_active_stylus": "Active stylus only",
+    "palm_rejection_active_stylus_desc": "Ignores finger and palm touches while drawing; only stylus input draws.",
+    "palm_rejection_experimental_radius": "Radius-based (Experimental)",
+    "palm_rejection_experimental_radius_desc": "Attempts to reject large touch contacts using contact radius. Hardware limitation: many Android touchscreens do not report accurate touch size or distinguish a palm from a finger, so accidental marks may still occur.",
+    "palm_rejection_experimental_badge": "Experimental",
+    "wrist_guard_label": "Wrist guard",
+    "wrist_guard_desc": "Places an adjustable protective edge band at the bottom of the canvas to block accidental wrist touches while writing.",
+    "wrist_guard_height_label": "Guard height",
+    "save_button": "Save",
+    "undo_button": "Undo"
 }

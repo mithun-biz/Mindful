@@ -4,8 +4,27 @@ ext {
 
 allprojects {
     repositories {
-        google()
-        mavenCentral()
+        exclusiveContent {
+            forRepository {
+                maven {
+                    def storageUrl = (System.getenv('FLUTTER_STORAGE_BASE_URL') ?: 'https://storage.googleapis.com').replaceAll('/+$', '')
+                    url = "${storageUrl}/download.flutter.io"
+                }
+            }
+            filter {
+                includeGroup('io.flutter')
+            }
+        }
+        google {
+            content {
+                excludeGroup('io.flutter')
+            }
+        }
+        mavenCentral {
+            content {
+                excludeGroup('io.flutter')
+            }
+        }
     }
 }
 
@@ -13,8 +32,66 @@ rootProject.buildDir = '../build'
 subprojects {
     project.buildDir = "${rootProject.buildDir}/${project.name}"
 }
+subprojects { subproject ->
+    def minKotlinShimVersion = '2.2.10'
+    def kotlinShimFloor = [2, 2, 10]
+    def isBelowVersion = { String candidate, List<Integer> floor ->
+        if (!candidate) return false
+        def parts = candidate.tokenize('.').collect { p ->
+            def m = (p =~ /^\d+/)
+            m.find() ? m.group().toInteger() : 0
+        }
+        for (int i = 0; i < floor.size(); i++) {
+            int c = i < parts.size() ? parts[i] : 0
+            if (c != floor[i]) return c < floor[i]
+        }
+        return false
+    }
+    subproject.configurations.configureEach { cfg ->
+        cfg.resolutionStrategy.eachDependency { details ->
+            if (details.requested.group == 'org.jetbrains.kotlin' &&
+                (details.requested.name == 'kotlin-stdlib-jdk7' ||
+                 details.requested.name == 'kotlin-stdlib-jdk8')) {
+                if (isBelowVersion(details.requested.version, kotlinShimFloor)) {
+                    details.useVersion(minKotlinShimVersion)
+                    details.because("Align obsolete kotlin-stdlib-jdk7/jdk8 shims (< ${minKotlinShimVersion}) to empty multi-release shim compatible with Kotlin 2.4.20")
+                }
+            }
+        }
+    }
+}
 subprojects {
     project.evaluationDependsOn(':app')
+}
+subprojects { subproject ->
+    if (subproject.name != 'app') {
+        subproject.plugins.withId('com.android.library') {
+            def androidComponents = subproject.extensions.findByName('androidComponents')
+            if (androidComponents != null) {
+                androidComponents.finalizeDsl { ext ->
+                    if (ext.compileSdk == null || ext.compileSdk < 36) {
+                        ext.compileSdk = 36
+                    }
+                }
+            }
+        }
+        subproject.plugins.withId('org.jetbrains.kotlin.android') {
+            subproject.afterEvaluate {
+                subproject.tasks.withType(org.jetbrains.kotlin.gradle.tasks.KotlinCompile).configureEach { kt ->
+                    def matchingJavaTask = subproject.tasks.findByName(kt.name.replace('Kotlin', 'JavaWithJavac'))
+                    def resolved = (matchingJavaTask instanceof JavaCompile)
+                        ? matchingJavaTask.targetCompatibility
+                        : subproject.extensions.findByName('android')?.compileOptions?.targetCompatibility?.toString()
+                    if (resolved) {
+                        def normalized = (resolved == '8') ? '1.8' : resolved
+                        kt.compilerOptions.jvmTarget.set(
+                            org.jetbrains.kotlin.gradle.dsl.JvmTarget.fromTarget(normalized)
+                        )
+                    }
+                }
+            }
+        }
+    }
 }
 
 tasks.register("clean", Delete) {

@@ -1536,4 +1536,402 @@ class AppLocalizationsSr extends AppLocalizations {
 
   @override
   String get more_details_button => 'Још детаља';
+
+  @override
+  String get productivity_heading => 'Productivity';
+
+  @override
+  String get habits_tile_title => 'Habits';
+
+  @override
+  String get habits_tile_subtitle => 'Track daily routines and streaks.';
+
+  @override
+  String get tasks_tile_title => 'Tasks & Todos';
+
+  @override
+  String get tasks_tile_subtitle => 'Organize tasks, priorities, and subtasks.';
+
+  @override
+  String get notes_tile_title => 'Notes & Lists';
+
+  @override
+  String get notes_tile_subtitle =>
+      'Capture thoughts, checklists, and sketches.';
+
+  @override
+  String get customize_glance_cards_title => 'Customize glance cards';
+
+  @override
+  String get customize_glance_cards_subtitle =>
+      'Reorder or hide cards on your dashboard.';
+
+  @override
+  String get customize_glance_cards_reset => 'Reset defaults';
+
+  @override
+  String get customize_glance_cards_hint =>
+      'Drag cards to reorder and toggle visibility.';
+
+  @override
+  String get glance_card_data_total => 'Total data usage';
+
+  @override
+  String get glance_card_data_mobile => 'Mobile data usage';
+
+  @override
+  String get glance_card_data_wifi => 'Wi-Fi data usage';
+
+  @override
+  String get glance_card_focus_weekly => 'Weekly focus time';
+
+  @override
+  String get glance_card_focus_monthly => 'Monthly focus time';
+
+  @override
+  String get glance_card_focus_lifetime => 'Lifetime focus time';
+
+  @override
+  String get glance_cards_all_hidden_hint =>
+      'All glance cards are hidden. Tap customize to show them.';
+
+  @override
+  String get habits_screen_title => 'Habits';
+
+  @override
+  String get habits_empty_hint =>
+      'No habits yet. Tap + to build your first routine.';
+
+  @override
+  String get habits_archived_heading => 'Archived';
+
+  @override
+  String get habits_show_archived => 'Show archived';
+
+  @override
+  String get habits_hide_archived => 'Hide archived';
+
+  @override
+  String get habit_create_title => 'New habit';
+
+  @override
+  String get habit_edit_title => 'Edit habit';
+
+  @override
+  String get habit_name_label => 'Habit name';
+
+  @override
+  String get habit_name_hint => 'e.g., Read 20 pages';
+
+  @override
+  String get habit_description_label => 'Description';
+
+  @override
+  String get habit_description_hint => 'Optional note or motivation';
+
+  @override
+  String get habit_color_label => 'Color';
+
+  @override
+  String get habit_icon_label => 'Icon';
+
+  @override
+  String get habit_goal_type_label => 'Goal type';
+
+  @override
+  String get habit_goal_type_check => 'Check-off';
+
+  @override
+  String get habit_goal_type_count => 'Count';
+
+  @override
+  String get habit_goal_type_duration => 'Duration';
+
+  @override
+  String get habit_goal_target_label => 'Daily target';
+
+  @override
+  String get habit_goal_unit_label => 'Unit';
+
+  @override
+  String get habit_goal_unit_hint => 'e.g., pages, glasses, min';
+
+  @override
+  String get habit_schedule_days_label => 'Repeat on';
+
+  @override
+  String get habit_reminders_label => 'Reminders';
+
+  @override
+  String get habit_add_reminder_button => 'Add reminder';
+
+  @override
+  String get habit_no_reminders_hint => 'No reminders set.';
+
+  @override
+  String get habit_archive_action => 'Archive';
+
+  @override
+  String get habit_unarchive_action => 'Unarchive';
+
+  @override
+  String get habit_delete_action => 'Delete';
+
+  @override
+  String get habit_deleted_snack => 'Habit deleted.';
+
+  @override
+  String get habit_streak_current => 'Current streak';
+
+  @override
+  String get habit_streak_best => 'Best streak';
+
+  @override
+  String get habit_heatmap_title => 'Activity heatmap';
+
+  @override
+  String habit_progress_label(num current, num target, String unit) {
+    return '$current / $target $unit';
+  }
+
+  @override
+  String habit_done_today_count(num done, num total) {
+    return '$done of $total done today';
+  }
+
+  @override
+  String get tasks_screen_title => 'Tasks & Todos';
+
+  @override
+  String get tasks_filter_today => 'Today';
+
+  @override
+  String get tasks_filter_upcoming => 'Upcoming';
+
+  @override
+  String get tasks_filter_completed => 'Completed';
+
+  @override
+  String get tasks_filter_all => 'All';
+
+  @override
+  String get tasks_empty_today_hint =>
+      'Nothing due today. Enjoy your clear schedule!';
+
+  @override
+  String get tasks_empty_upcoming_hint => 'No upcoming tasks.';
+
+  @override
+  String get tasks_empty_completed_hint => 'No completed tasks yet.';
+
+  @override
+  String get tasks_empty_all_hint => 'No tasks yet. Tap + to add one.';
+
+  @override
+  String get task_create_title => 'New task';
+
+  @override
+  String get task_edit_title => 'Edit task';
+
+  @override
+  String get task_title_label => 'Task title';
+
+  @override
+  String get task_title_hint => 'What needs to be done?';
+
+  @override
+  String get task_notes_label => 'Notes';
+
+  @override
+  String get task_notes_hint => 'Optional details';
+
+  @override
+  String get task_due_date_label => 'Due date';
+
+  @override
+  String get task_no_due_date => 'No due date';
+
+  @override
+  String get task_clear_due_date => 'Clear date';
+
+  @override
+  String get task_priority_label => 'Priority';
+
+  @override
+  String get task_priority_low => 'Low';
+
+  @override
+  String get task_priority_medium => 'Medium';
+
+  @override
+  String get task_priority_high => 'High';
+
+  @override
+  String get task_subtasks_label => 'Subtasks';
+
+  @override
+  String get task_add_subtask_hint => 'Add a subtask';
+
+  @override
+  String get task_swipe_complete => 'Done';
+
+  @override
+  String get task_swipe_undo => 'Undo';
+
+  @override
+  String get task_swipe_delete => 'Delete';
+
+  @override
+  String get task_deleted_snack => 'Task deleted.';
+
+  @override
+  String task_pending_count(num count) {
+    return '$count pending';
+  }
+
+  @override
+  String get notes_screen_title => 'Notes & Lists';
+
+  @override
+  String get notes_search_hint => 'Search notes...';
+
+  @override
+  String get notes_filter_all => 'All';
+
+  @override
+  String get notes_filter_text => 'Text';
+
+  @override
+  String get notes_filter_checklist => 'Checklists';
+
+  @override
+  String get notes_filter_drawing => 'Drawings';
+
+  @override
+  String get notes_pinned_heading => 'Pinned';
+
+  @override
+  String get notes_others_heading => 'Others';
+
+  @override
+  String get notes_empty_hint =>
+      'No notes yet. Create a note, checklist, or drawing.';
+
+  @override
+  String get notes_search_empty_hint => 'No matching notes found.';
+
+  @override
+  String get note_new_text => 'Text note';
+
+  @override
+  String get note_new_checklist => 'Checklist';
+
+  @override
+  String get note_new_drawing => 'Drawing';
+
+  @override
+  String get note_title_hint => 'Title';
+
+  @override
+  String get note_content_hint => 'Start writing...';
+
+  @override
+  String get note_checklist_add_item => 'Add item';
+
+  @override
+  String get note_pin_action => 'Pin';
+
+  @override
+  String get note_unpin_action => 'Unpin';
+
+  @override
+  String get note_color_label => 'Note color';
+
+  @override
+  String get note_delete_action => 'Delete';
+
+  @override
+  String get note_deleted_snack => 'Note deleted.';
+
+  @override
+  String notes_count_label(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count notes',
+      one: '1 note',
+      zero: 'No notes',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get ink_tool_pen => 'Pen';
+
+  @override
+  String get ink_tool_highlighter => 'Highlighter';
+
+  @override
+  String get ink_tool_eraser => 'Eraser';
+
+  @override
+  String get ink_undo_tooltip => 'Undo';
+
+  @override
+  String get ink_redo_tooltip => 'Redo';
+
+  @override
+  String get ink_clear_canvas => 'Clear canvas';
+
+  @override
+  String get ink_clear_dialog_info => 'Clear all strokes from this drawing?';
+
+  @override
+  String get ink_stroke_width_label => 'Stroke width';
+
+  @override
+  String get ink_color_label => 'Ink color';
+
+  @override
+  String get palm_rejection_label => 'Palm rejection';
+
+  @override
+  String get palm_rejection_off => 'Off';
+
+  @override
+  String get palm_rejection_off_desc => 'Accepts all touch and stylus input.';
+
+  @override
+  String get palm_rejection_active_stylus => 'Active stylus only';
+
+  @override
+  String get palm_rejection_active_stylus_desc =>
+      'Ignores finger and palm touches while drawing; only stylus input draws.';
+
+  @override
+  String get palm_rejection_experimental_radius =>
+      'Radius-based (Experimental)';
+
+  @override
+  String get palm_rejection_experimental_radius_desc =>
+      'Attempts to reject large touch contacts using contact radius. Hardware limitation: many Android touchscreens do not report accurate touch size or distinguish a palm from a finger, so accidental marks may still occur.';
+
+  @override
+  String get palm_rejection_experimental_badge => 'Experimental';
+
+  @override
+  String get wrist_guard_label => 'Wrist guard';
+
+  @override
+  String get wrist_guard_desc =>
+      'Places an adjustable protective edge band at the bottom of the canvas to block accidental wrist touches while writing.';
+
+  @override
+  String get wrist_guard_height_label => 'Guard height';
+
+  @override
+  String get save_button => 'Save';
+
+  @override
+  String get undo_button => 'Undo';
 }

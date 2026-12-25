@@ -18,9 +18,15 @@ import 'package:mindful/core/database/tables/app_usage_table.dart';
 import 'package:mindful/core/database/tables/crash_logs_table.dart';
 import 'package:mindful/core/database/tables/focus_profile_table.dart';
 import 'package:mindful/core/database/tables/focus_sessions_table.dart';
+import 'package:mindful/core/database/tables/habit_logs_table.dart';
+import 'package:mindful/core/database/tables/habits_table.dart';
+import 'package:mindful/core/database/tables/notes_table.dart';
 import 'package:mindful/core/database/tables/notifications_table.dart';
 import 'package:mindful/core/database/tables/restriction_groups_table.dart';
+import 'package:mindful/core/database/tables/task_subtasks_table.dart';
+import 'package:mindful/core/database/tables/tasks_table.dart';
 import 'package:mindful/core/database/adapters/time_of_day_adapter.dart';
+import 'package:mindful/core/enums/note_type.dart';
 import 'package:mindful/core/enums/session_state.dart';
 import 'package:mindful/core/enums/session_type.dart';
 import 'package:mindful/core/extensions/ext_date_time.dart';
@@ -39,6 +45,11 @@ part 'dynamic_records_dao.g.dart';
     RestrictionGroupsTable,
     AppUsageTable,
     NotificationsTable,
+    HabitsTable,
+    HabitLogsTable,
+    TasksTable,
+    TaskSubtasksTable,
+    NotesTable,
   ],
 )
 class DynamicRecordsDao extends DatabaseAccessor<AppDatabase>
@@ -502,4 +513,285 @@ class DynamicRecordsDao extends DatabaseAccessor<AppDatabase>
           (tbl) => tbl.timeStamp.isSmallerThanValue(date),
         ),
       );
+
+  // ==================================================================================================================
+  // ===================================== HABITS & HABIT LOGS ========================================================
+  // ==================================================================================================================
+
+  /// Loads habits ordered by [HabitsTable.sortOrder] ascending, then [HabitsTable.id] ascending.
+  Future<List<Habit>> fetchHabits({bool includeArchived = false}) async {
+    final query = select(habitsTable)
+      ..orderBy([
+        (e) => OrderingTerm.asc(e.sortOrder),
+        (e) => OrderingTerm.asc(e.id),
+      ]);
+    if (!includeArchived) {
+      query.where((e) => e.isArchived.equals(false));
+    }
+    return query.get();
+  }
+
+  /// Loads a single [Habit] by its [id], or null if not found.
+  Future<Habit?> fetchHabitById(int id) async =>
+      (select(habitsTable)..where((e) => e.id.equals(id))).getSingleOrNull();
+
+  /// Inserts a new [Habit] and returns the stored row.
+  Future<Habit> insertHabit(HabitsTableCompanion habit) async =>
+      into(habitsTable).insertReturning(habit);
+
+  /// Updates an existing [Habit] by primary key.
+  Future<bool> updateHabit(Habit habit) async =>
+      update(habitsTable).replace(habit);
+
+  /// Archives or unarchives a [Habit] by [id].
+  Future<int> setHabitArchived(int id, bool isArchived) async =>
+      (update(habitsTable)..where((e) => e.id.equals(id)))
+          .write(HabitsTableCompanion(isArchived: Value(isArchived)));
+
+  /// Deletes a [Habit] and its associated logs inside a transaction.
+  Future<int> removeHabitById(int id) async => transaction(() async {
+        await (delete(habitLogsTable)..where((e) => e.habitId.equals(id))).go();
+        return (delete(habitsTable)..where((e) => e.id.equals(id))).go();
+      });
+
+  /// Persists a custom sort order for habits given [orderedIds].
+  Future<void> reorderHabits(List<int> orderedIds) async =>
+      transaction(() async {
+        for (var i = 0; i < orderedIds.length; i++) {
+          await (update(habitsTable)..where((e) => e.id.equals(orderedIds[i])))
+              .write(HabitsTableCompanion(sortOrder: Value(i)));
+        }
+      });
+
+  /// Loads [HabitLog] entries for [habitId], optionally bounded by [from] and [to].
+  Future<List<HabitLog>> fetchHabitLogsForHabit(
+    int habitId, {
+    DateTime? from,
+    DateTime? to,
+  }) async {
+    final query = select(habitLogsTable)
+      ..where((e) {
+        Expression<bool> predicate = e.habitId.equals(habitId);
+        if (from != null) {
+          predicate =
+              predicate & e.date.isBiggerOrEqualValue(from.dateOnly);
+        }
+        if (to != null) {
+          predicate =
+              predicate & e.date.isSmallerOrEqualValue(to.dateOnly);
+        }
+        return predicate;
+      })
+      ..orderBy([(e) => OrderingTerm.asc(e.date)]);
+    return query.get();
+  }
+
+  /// Loads all [HabitLog] entries within the inclusive date-only range [start]..[end].
+  Future<List<HabitLog>> fetchHabitLogsForRange({
+    required DateTime start,
+    required DateTime end,
+  }) async =>
+      (select(habitLogsTable)
+            ..where(
+              (e) => e.date.isBetweenValues(start.dateOnly, end.dateOnly),
+            )
+            ..orderBy([(e) => OrderingTerm.asc(e.date)]))
+          .get();
+
+  /// Loads all [HabitLog] entries for the given date-only [date].
+  Future<List<HabitLog>> fetchHabitLogsForDate(DateTime date) async =>
+      (select(habitLogsTable)..where((e) => e.date.equals(date.dateOnly)))
+          .get();
+
+  /// Loads a single [HabitLog] for ([habitId], [date]) or null if none exists.
+  Future<HabitLog?> fetchHabitLog({
+    required int habitId,
+    required DateTime date,
+  }) async =>
+      (select(habitLogsTable)
+            ..where(
+              (e) => e.habitId.equals(habitId) & e.date.equals(date.dateOnly),
+            ))
+          .getSingleOrNull();
+
+  /// Inserts or updates a [HabitLog] for ([habitId], date-only [date]).
+  Future<HabitLog> upsertHabitLog({
+    required int habitId,
+    required DateTime date,
+    required int value,
+    required bool isCompleted,
+  }) async {
+    final day = date.dateOnly;
+    return transaction(() async {
+      final existing = await fetchHabitLog(habitId: habitId, date: day);
+      if (existing != null) {
+        final updated = existing.copyWith(
+          value: value,
+          isCompleted: isCompleted,
+        );
+        await update(habitLogsTable).replace(updated);
+        return updated;
+      }
+      return into(habitLogsTable).insertReturning(
+        HabitLogsTableCompanion.insert(
+          habitId: habitId,
+          date: day,
+          value: Value(value),
+          isCompleted: Value(isCompleted),
+        ),
+      );
+    });
+  }
+
+  /// Deletes a specific [HabitLog] entry for ([habitId], [date]).
+  Future<int> removeHabitLog({
+    required int habitId,
+    required DateTime date,
+  }) async =>
+      (delete(habitLogsTable)
+            ..where(
+              (e) => e.habitId.equals(habitId) & e.date.equals(date.dateOnly),
+            ))
+          .go();
+
+  // ==================================================================================================================
+  // ===================================== TASKS & SUBTASKS ===========================================================
+  // ==================================================================================================================
+
+  /// Loads tasks, optionally filtered by completion status.
+  Future<List<TaskItem>> fetchTasks({bool? isCompleted}) async {
+    final query = select(tasksTable)
+      ..orderBy([
+        (e) => OrderingTerm.asc(e.isCompleted),
+        (e) => OrderingTerm.asc(e.sortOrder),
+        (e) => OrderingTerm.desc(e.createdAt),
+        (e) => OrderingTerm.desc(e.id),
+      ]);
+    if (isCompleted != null) {
+      query.where((e) => e.isCompleted.equals(isCompleted));
+    }
+    return query.get();
+  }
+
+  /// Loads a single [TaskItem] by [id], or null if not found.
+  Future<TaskItem?> fetchTaskById(int id) async =>
+      (select(tasksTable)..where((e) => e.id.equals(id))).getSingleOrNull();
+
+  /// Inserts a new [TaskItem] and returns the stored row.
+  Future<TaskItem> insertTask(TasksTableCompanion task) async =>
+      into(tasksTable).insertReturning(task);
+
+  /// Updates an existing [TaskItem] by primary key.
+  Future<bool> updateTask(TaskItem task) async =>
+      update(tasksTable).replace(task);
+
+  /// Toggles completion state of a task and updates [TaskItem.completedAt].
+  Future<int> setTaskCompleted(int id, bool isCompleted) async =>
+      (update(tasksTable)..where((e) => e.id.equals(id))).write(
+        TasksTableCompanion(
+          isCompleted: Value(isCompleted),
+          completedAt: Value(isCompleted ? DateTime.now() : null),
+        ),
+      );
+
+  /// Deletes a [TaskItem] and its subtasks inside a transaction.
+  Future<int> removeTaskById(int id) async => transaction(() async {
+        await (delete(taskSubtasksTable)..where((e) => e.taskId.equals(id)))
+            .go();
+        return (delete(tasksTable)..where((e) => e.id.equals(id))).go();
+      });
+
+  /// Loads all [TaskSubtask] rows ordered by [TaskSubtasksTable.sortOrder], then ID.
+  Future<List<TaskSubtask>> fetchAllSubtasks() async =>
+      (select(taskSubtasksTable)
+            ..orderBy([
+              (e) => OrderingTerm.asc(e.sortOrder),
+              (e) => OrderingTerm.asc(e.id),
+            ]))
+          .get();
+
+  /// Loads all [TaskSubtask] rows belonging to [taskId].
+  Future<List<TaskSubtask>> fetchSubtasksForTask(int taskId) async =>
+      (select(taskSubtasksTable)
+            ..where((e) => e.taskId.equals(taskId))
+            ..orderBy([
+              (e) => OrderingTerm.asc(e.sortOrder),
+              (e) => OrderingTerm.asc(e.id),
+            ]))
+          .get();
+
+  /// Inserts a new [TaskSubtask] and returns the stored row.
+  Future<TaskSubtask> insertSubtask(TaskSubtasksTableCompanion subtask) async =>
+      into(taskSubtasksTable).insertReturning(subtask);
+
+  /// Updates an existing [TaskSubtask] by primary key.
+  Future<bool> updateSubtask(TaskSubtask subtask) async =>
+      update(taskSubtasksTable).replace(subtask);
+
+  /// Updates completion state of a [TaskSubtask].
+  Future<int> setSubtaskCompleted(int id, bool isCompleted) async =>
+      (update(taskSubtasksTable)..where((e) => e.id.equals(id)))
+          .write(TaskSubtasksTableCompanion(isCompleted: Value(isCompleted)));
+
+  /// Deletes a [TaskSubtask] by [id].
+  Future<int> removeSubtaskById(int id) async =>
+      (delete(taskSubtasksTable)..where((e) => e.id.equals(id))).go();
+
+  // ==================================================================================================================
+  // ===================================== NOTES ======================================================================
+  // ==================================================================================================================
+
+  /// Loads notes ordered by pinned status first, then most recently updated.
+  Future<List<NoteItem>> fetchNotes({
+    NoteType? noteType,
+    String? searchQuery,
+  }) async {
+    final query = select(notesTable)
+      ..orderBy([
+        (e) => OrderingTerm.desc(e.isPinned),
+        (e) => OrderingTerm.desc(e.updatedAt),
+        (e) => OrderingTerm.desc(e.id),
+      ]);
+
+    final normalizedSearch = searchQuery?.trim().toLowerCase() ?? '';
+    if (noteType != null || normalizedSearch.isNotEmpty) {
+      query.where((tbl) {
+        Expression<bool> predicate = const Constant(true);
+        if (noteType != null) {
+          predicate = predicate & tbl.noteType.equalsValue(noteType);
+        }
+        if (normalizedSearch.isNotEmpty) {
+          final pattern = '%$normalizedSearch%';
+          predicate = predicate &
+              (tbl.title.lower().like(pattern) |
+                  tbl.content.lower().like(pattern) |
+                  tbl.checklistJson.lower().like(pattern));
+        }
+        return predicate;
+      });
+    }
+
+    return query.get();
+  }
+
+  /// Loads a single [NoteItem] by [id], or null if not found.
+  Future<NoteItem?> fetchNoteById(int id) async =>
+      (select(notesTable)..where((e) => e.id.equals(id))).getSingleOrNull();
+
+  /// Inserts a new [NoteItem] and returns the stored row.
+  Future<NoteItem> insertNote(NotesTableCompanion note) async =>
+      into(notesTable).insertReturning(note);
+
+  /// Updates an existing [NoteItem] by primary key.
+  Future<bool> updateNote(NoteItem note) async =>
+      update(notesTable).replace(note);
+
+  /// Updates the pinned status of a [NoteItem].
+  Future<int> setNotePinned(int id, bool isPinned) async =>
+      (update(notesTable)..where((e) => e.id.equals(id)))
+          .write(NotesTableCompanion(isPinned: Value(isPinned)));
+
+  /// Deletes a [NoteItem] by [id].
+  Future<int> removeNoteById(int id) async =>
+      (delete(notesTable)..where((e) => e.id.equals(id))).go();
 }
